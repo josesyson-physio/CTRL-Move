@@ -60,13 +60,13 @@ export default function PoseOverlay({ view, data, c7, ear, onDrag, showSkeleton 
       items.push(<g key="plumb">{line({ x: sh.x, y: Math.max(0, sh.y - h * 0.3) }, { x: sh.x, y: Math.min(h, (vis(ank) ? ank.y : sh.y + h * 0.6)) }, 'rgba(255,255,255,.75)', true, 1.4)}</g>);
       if (vis(e)) {
         items.push(<g key="ear">{line(sh, e, cH, false, 3)}<circle cx={e.x} cy={e.y} r={5 * s} fill={cH} stroke="#0B1B2B" strokeWidth={1.5 * s} /></g>);
-        if (label && m.headForward != null) items.push(<g key="earL">{tag(e.x + 12 * s * dir - (dir < 0 ? 110 * s : 0), e.y - 10 * s, `Head ${m.headForward.toFixed(0)}°`, cH)}</g>);
+        if (label && m.headForward != null) items.push(<g key="earL">{tag(e.x + 12 * s * dir - (dir < 0 ? 110 * s : 0), e.y - 10 * s, `Head ${Math.abs(m.headForward).toFixed(1)}°`, cH)}</g>);
       }
       if (vis(hip)) {
         const tT = bandOf('trunk', m.trunk);
         const cT = TONE_COLOR[tT ? tT.tone : 'none'];
         items.push(<g key="trunk">{line(hip, sh, cT, false, 2.6)}</g>);
-        if (label && m.trunk != null) items.push(<g key="trunkL">{tag((sh.x + hip.x) / 2 + 14 * s * dir - (dir < 0 ? 110 * s : 0), (sh.y + hip.y) / 2, `Trunk ${m.trunk.toFixed(0)}°`, cT)}</g>);
+        if (label && m.trunk != null) items.push(<g key="trunkL">{tag((sh.x + hip.x) / 2 + 14 * s * dir - (dir < 0 ? 110 * s : 0), (sh.y + hip.y) / 2, `Trunk ${Math.abs(m.trunk).toFixed(1)}°`, cT)}</g>);
         if (vis(knee) && vis(ank)) {
           const tK = bandOf('knee', m.knee);
           const cK = TONE_COLOR[tK ? tK.tone : 'none'];
