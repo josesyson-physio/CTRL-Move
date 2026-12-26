@@ -59,7 +59,7 @@ export const PlayGlyph = ({ size = 18, color = 'currentColor' }) => (
 );
 export const Verified = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Verified physio">
-    <circle cx="12" cy="12" r="10" fill="#0B1B2B" />
+    <circle cx="12" cy="12" r="10" fill="#102D33" />
     <path d="m8 12.5 2.6 2.6L16.5 9" fill="none" stroke="#4FE3C1" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -92,7 +92,7 @@ export function TopBar({ title, sub, backTo = '/home', close = false, dark = fal
 
 /* ---------- bottom navigation ---------- */
 const TABS = [
-  { id: 'home', to: '/home', label: 'Home', icon: 'home' },
+  { id: 'home', to: '/home', label: 'Today', icon: 'home' },
   { id: 'track', to: '/plan', label: 'Plan', icon: 'track' },
   { id: 'play', to: '/bingo', label: 'Play', icon: 'play' },
   { id: 'feed', to: '/feed', label: 'Feed', icon: 'feed' },
@@ -113,7 +113,7 @@ export function TabBar({ active }) {
 }
 
 /* ---------- progress ---------- */
-export function Ring({ size = 120, stroke = 10, pct = 0, color = '#4FE3C1', track = '#1B3249', children, label }) {
+export function Ring({ size = 120, stroke = 10, pct = 0, color = '#4FE3C1', track = '#1D5756', children, label }) {
   const r = (size - stroke) / 2;
   const C = 2 * Math.PI * r;
   const off = C * (1 - Math.max(0, Math.min(100, pct)) / 100);

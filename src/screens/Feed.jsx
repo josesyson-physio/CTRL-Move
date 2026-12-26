@@ -90,12 +90,12 @@ function Post({ p, s, actions }) {
   const actionsRow = (
     <div className="post-actions">
       <button className="act" aria-pressed={liked} aria-label="Like" onClick={() => actions.like(p.id)}>
-        <Icon name="heart" size={22} fill={liked ? '#D9401F' : 'none'} color={liked ? '#D9401F' : '#0B1B2B'} />{p.likes + (liked ? 1 : 0)}
+        <Icon name="heart" size={22} fill={liked ? '#D9401F' : 'none'} color={liked ? '#D9401F' : '#102D33'} />{p.likes + (liked ? 1 : 0)}
       </button>
       <span className="act" aria-label={`${p.comments} comments`}><Icon name="comment" size={22} />{p.comments}</span>
       <span className="grow" />
       <button className="act" aria-pressed={saved} aria-label="Save" onClick={() => actions.save(p.id)}>
-        <Icon name="bookmark" size={22} fill={saved ? '#0B1B2B' : 'none'} />
+        <Icon name="bookmark" size={22} fill={saved ? '#102D33' : 'none'} />
       </button>
     </div>
   );
@@ -147,12 +147,12 @@ function Post({ p, s, actions }) {
     <article className="card flush mx mt14" style={{ borderRadius: 26 }}>
       {head}
       {p.mediaUrl ? (
-        <video src={p.mediaUrl} controls playsInline style={{ width: '100%', height: 400, objectFit: 'cover', background: '#0F2236' }} />
+        <video src={p.mediaUrl} controls playsInline style={{ width: '100%', height: 400, objectFit: 'cover', background: '#123E3E' }} />
       ) : (
         <Link to={target || '/feed'} className="reel">
           <span className="eyebrow" style={{ color: 'var(--lime)' }}>{p.type === 'routine' ? 'Routine' : 'Reel'}{p.length ? ` · ${p.length}` : ''}</span>
           <span className="t">{p.title}</span>
-          <span className="p"><PlayGlyph size={20} color="#0B1B2B" /></span>
+          <span className="p"><PlayGlyph size={20} color="#102D33" /></span>
         </Link>
       )}
       {actionsRow}

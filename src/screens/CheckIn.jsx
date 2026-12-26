@@ -14,6 +14,9 @@ export default function CheckIn({ weekly = false }) {
   const [i, setI] = useState(0);
   const [flags, setFlags] = useState(() => ({ ...((s.redFlags && s.redFlags.answers) || {}) }));
   const [flagResult, setFlagResult] = useState(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  // Clearing a pause needs a deliberate yes: a clinician cleared them, or the earlier answer was a mistake.
+  const wasPaused = !!s.discomfortPause || (['emergency', 'soon'].includes(redFlagLevel(s.redFlags && s.redFlags.answers)) && !(s.redFlags && s.redFlags.cleared));
   const [regions, setRegions] = useState(() => {
     const r = {};
     REGIONS.forEach((x) => {
@@ -32,11 +35,20 @@ export default function CheckIn({ weekly = false }) {
     go('/checkin/done');
   };
 
-  const submitFlags = () => {
-    actions.saveRedFlags(flags);
+  const submitFlags = (confirmed = false) => {
     const lvl = redFlagLevel(flags);
+    if (lvl === 'clear' && wasPaused && !confirmed) { setConfirmClear(true); return; }
+    actions.saveRedFlags(flags, { clearPause: lvl === 'clear' && confirmed });
+    setConfirmClear(false);
     if (lvl === 'clear') next();
     else setFlagResult(lvl);
+  };
+  const tick = (id) => {
+    const nextFlags = { ...flags, [id]: !flags[id] };
+    setFlags(nextFlags);
+    setConfirmClear(false);
+    // A worrying answer pauses the plan straight away, even if the form is not finished.
+    if (redFlagLevel(nextFlags) !== 'clear') actions.saveRedFlags(nextFlags);
   };
 
   const setR = (id, patch) => setRegions((r) => ({ ...r, [id]: { ...r[id], ...patch } }));
@@ -50,9 +62,9 @@ export default function CheckIn({ weekly = false }) {
           <span className="alert-ico"><Icon name="alert" size={26} /></span>
           <h2>{emergency ? 'Please get medical help now' : 'See a doctor before you start'}</h2>
           <p>{emergency
-            ? 'One or more of your answers can be a sign of a problem that needs urgent medical care. Call 112 or your local emergency number, or go to the nearest emergency department.'
-            : 'One or more of your answers should be checked by a doctor before you start an exercise plan. These signs are usually not serious, but they need ruling out. Your plan is paused until you confirm a doctor has cleared you.'}</p>
-          {emergency && <a className="btn block" href="tel:112" style={{ background: '#fff', color: '#B42318' }}>Call 112</a>}
+            ? 'One or more of your answers can be a sign of a problem that needs urgent medical care. Call 112 in India or your local emergency number, or go to the nearest emergency department. Do not drive yourself.'
+            : 'One or more of your answers should be checked by a doctor before you start an exercise plan. These signs are usually not serious, but they need ruling out, so seek prompt medical advice. Your plan is paused until you confirm a doctor has cleared you.'}</p>
+          {emergency && <a className="btn block" href="tel:112" style={{ background: '#fff', color: '#B42318' }}>Call 112 in India</a>}
         </section>
         <section className="card mx mt14">
           <b style={{ display: 'block', marginBottom: 6 }}>You answered yes to</b>
@@ -77,20 +89,31 @@ export default function CheckIn({ weekly = false }) {
           <section className="pad mt18">
             <span className="eyebrow">Safety first</span>
             <h2 className="h-section" style={{ marginTop: 6 }}>Do any of these apply to you right now?</h2>
-            <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>These are rare, but they mean you should see a doctor before exercising. Tick any that apply.</p>
+            <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>These are rare, but they mean you should see a doctor before exercising. Tick any that apply. If this is an emergency, call 112 in India or your local emergency number now. Do not wait to finish this form.</p>
           </section>
           <section className="card list mx mt12">
             {RED_FLAGS.map((f) => (
               <label key={f.id} className="flag-row">
-                <input type="checkbox" checked={!!flags[f.id]} onChange={() => setFlags({ ...flags, [f.id]: !flags[f.id] })} />
+                <input type="checkbox" checked={!!flags[f.id]} onChange={() => tick(f.id)} />
                 <span>{f.text}</span>
               </label>
             ))}
           </section>
-          <p className="sub mx mt12" style={{ lineHeight: 1.5 }}>Adapted from the IFOMPT red-flag frameworks. <Link to="/science" style={{ fontWeight: 700 }}>Sources</Link></p>
+          {redFlagLevel(flags) === 'emergency' && <p className="pAlert mx" role="alert">Seek emergency help now. Call 112 in India or your local emergency number.</p>}
+          <p className="sub mx mt12" style={{ lineHeight: 1.5 }}>These examples cannot rule out illness. Adapted from the IFOMPT red-flag frameworks. <Link to="/science" style={{ fontWeight: 700 }}>Sources</Link></p>
+          {confirmClear && (
+            <section className="pNote mx" role="alert">
+              <b style={{ display: 'block', marginBottom: 6 }}>Movement is paused right now.</b>
+              Only continue if a clinician has cleared your return to activity, or you are correcting an answer you gave by mistake.
+              <div className="stack" style={{ gap: 8, marginTop: 12 }}>
+                <button className="btn ink block" onClick={() => submitFlags(true)}>Yes, that is the case</button>
+                <button className="btn text" onClick={() => setConfirmClear(false)}>Go back</button>
+              </div>
+            </section>
+          )}
           <div className="spacer" />
           <div className="dock">
-            <button className="btn ink block" onClick={submitFlags}>{Object.values(flags).some(Boolean) ? 'Continue' : 'None of these apply'}</button>
+            <button className="btn ink block" onClick={() => submitFlags()}>{Object.values(flags).some(Boolean) ? 'Continue' : 'None of these apply'}</button>
           </div>
         </>
       )}

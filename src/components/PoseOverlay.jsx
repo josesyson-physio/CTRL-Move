@@ -59,7 +59,7 @@ export default function PoseOverlay({ view, data, c7, ear, onDrag, showSkeleton 
       const cH = TONE_COLOR[toneH ? toneH.tone : 'none'];
       items.push(<g key="plumb">{line({ x: sh.x, y: Math.max(0, sh.y - h * 0.3) }, { x: sh.x, y: Math.min(h, (vis(ank) ? ank.y : sh.y + h * 0.6)) }, 'rgba(255,255,255,.75)', true, 1.4)}</g>);
       if (vis(e)) {
-        items.push(<g key="ear">{line(sh, e, cH, false, 3)}<circle cx={e.x} cy={e.y} r={5 * s} fill={cH} stroke="#0B1B2B" strokeWidth={1.5 * s} /></g>);
+        items.push(<g key="ear">{line(sh, e, cH, false, 3)}<circle cx={e.x} cy={e.y} r={5 * s} fill={cH} stroke="#102D33" strokeWidth={1.5 * s} /></g>);
         if (label && m.headForward != null) items.push(<g key="earL">{tag(e.x + 12 * s * dir - (dir < 0 ? 110 * s : 0), e.y - 10 * s, `Head ${Math.abs(m.headForward).toFixed(1)}°`, cH)}</g>);
       }
       if (vis(hip)) {
@@ -73,7 +73,7 @@ export default function PoseOverlay({ view, data, c7, ear, onDrag, showSkeleton 
           items.push(<g key="leg">{line(hip, knee, cK, false, 2.4)}{line(knee, ank, cK, false, 2.4)}</g>);
         }
       }
-      items.push(<circle key="sh" cx={sh.x} cy={sh.y} r={5 * s} fill="#fff" stroke="#0B1B2B" strokeWidth={1.5 * s} />);
+      items.push(<circle key="sh" cx={sh.x} cy={sh.y} r={5 * s} fill="#fff" stroke="#102D33" strokeWidth={1.5 * s} />);
     }
     if (c7) {
       const cv = m.cva;
@@ -133,7 +133,7 @@ export default function PoseOverlay({ view, data, c7, ear, onDrag, showSkeleton 
       {onDrag && c7 && (
         <g className="drag-handle" onPointerDown={drag('c7')} style={{ cursor: 'grab', touchAction: 'none' }}>
           <circle cx={c7.x} cy={c7.y} r={16 * s} fill="rgba(139,124,246,.25)" />
-          <circle cx={c7.x} cy={c7.y} r={6 * s} fill="#8B7CF6" stroke="#fff" strokeWidth={2 * s} />
+          <circle cx={c7.x} cy={c7.y} r={6 * s} fill="#096D5D" stroke="#fff" strokeWidth={2 * s} />
           <text x={c7.x + 10 * s} y={c7.y - 10 * s} fontSize={12 * s} fontWeight="800" fill="#fff" fontFamily="Figtree, system-ui, sans-serif">C7</text>
         </g>
       )}

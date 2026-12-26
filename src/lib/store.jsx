@@ -40,7 +40,13 @@ export const DEFAULT_STATE = () => ({
   desk: null, // desk audit { at, answers }
   plan: { startedAt: null, done: {}, activity: {}, bonus: {} },
   guard: [], // Posture Guard sessions
-  settings: { voice: true, haptics: true, guardSens: 'balanced', guardHold: 20, guardSound: true },
+  // Guided desk breaks and the self-care library
+  pocket: [], // finished breaks { at, date, id, title, seconds, before, after }
+  discomfortPause: false, // set when discomfort is 7/10+ or gets worse after a break
+  settings: {
+    voice: true, haptics: true, guardSens: 'balanced', guardHold: 20, guardSound: true,
+    still: false, large: false, preferredBreak: 'eyes', savedGuides: [], deskChecks: [], myBreaks: [],
+  },
 });
 
 function load() {
@@ -127,6 +133,8 @@ export function StoreProvider({ children }) {
       update((s) => ({
         ...s,
         xp: s.xp + 10,
+        // A rating of 7/10 or more pauses movement until the safety screen is reviewed.
+        discomfortPause: s.discomfortPause || pain >= 7,
         painLogs: [...s.painLogs, { id: Date.now(), at: Date.now(), date: dayKey(), zones: zones.map((z) => z.label), areas, pain, comfort }],
       }));
     },
@@ -158,6 +166,22 @@ export function StoreProvider({ children }) {
     startSit: () => update((s) => ({ ...s, sit: { ...s.sit, start: Date.now(), notified: false } }), { active: false }),
     stopSit: () => update((s) => ({ ...s, sit: { ...s.sit, start: null, notified: false } }), { active: false }),
     markSitNotified: () => update((s) => ({ ...s, sit: { ...s.sit, notified: true } }), { active: false }),
+    setSitGoal: (goal) => update((s) => (s.sit.start ? s : { ...s, sit: { ...s.sit, goal } }), { active: false }),
+    snooze: () => update((s) => ({ ...s, sit: { ...s.sit, start: Date.now() - (s.sit.goal - 5) * 60000, notified: false } }), { active: false }),
+
+    // Guided desk breaks: logged to the journal; a running focus timer restarts.
+    logBreak: (rec, xp = 0) => update((s) => ({
+      ...s,
+      xp: s.xp + xp,
+      pocket: [...(s.pocket || []), { ...rec, date: dayKey(new Date(rec.at)) }].slice(-365),
+      sit: { ...s.sit, start: s.sit.start ? rec.at : null, notified: false },
+    })),
+    rateBreak: (at, after) => update((s) => ({
+      ...s,
+      pocket: (s.pocket || []).map((x) => (x.at === at ? { ...x, after } : x)),
+      discomfortPause: s.discomfortPause || (after != null && (after >= 7 || (s.pocket || []).some((x) => x.at === at && x.before != null && after > x.before))),
+    }), { active: false }),
+    pauseForDiscomfort: () => update((s) => ({ ...s, discomfortPause: true }), { active: false }),
 
     // XP is earned once per tile and once per line each day, so resetting the
     // card can't be used to farm points.
@@ -210,8 +234,9 @@ export function StoreProvider({ children }) {
 
     // Body Check-in, safety screen, work profile, desk audit
     saveCheckin: (rec) => update((s) => ({ ...s, xp: s.xp + 40, checkins: [...(s.checkins || []), { ...rec, at: Date.now(), date: dayKey() }] })),
-    saveRedFlags: (answers) => update((s) => ({ ...s, redFlags: { at: Date.now(), answers, cleared: false } }), { active: false }),
-    clearRedFlags: () => update((s) => ({ ...s, redFlags: s.redFlags ? { ...s.redFlags, cleared: Date.now() } : s.redFlags }), { active: false }),
+    // clearPause: the user confirmed a clinician cleared them, or corrected a mistaken answer.
+    saveRedFlags: (answers, { clearPause = false } = {}) => update((s) => ({ ...s, redFlags: { at: Date.now(), answers, cleared: false }, discomfortPause: clearPause ? false : s.discomfortPause }), { active: false }),
+    clearRedFlags: () => update((s) => ({ ...s, discomfortPause: false, redFlags: s.redFlags ? { ...s.redFlags, cleared: Date.now() } : s.redFlags }), { active: false }),
     saveWork: (work) => update((s) => ({ ...s, work: { ...(s.work || {}), ...work } }), { active: false }),
     saveDesk: (answers) => update((s) => ({ ...s, xp: s.xp + (s.desk ? 10 : 30), desk: { at: Date.now(), answers } })),
 

@@ -33,7 +33,7 @@ export default function Posture() {
             <rect x="206" y="144" width="40" height="6" rx="2" fill="#9AA9B8" />
             <rect x="300" y="118" width="6" height="32" fill="#9AA9B8" />
             <rect x="288" y="146" width="30" height="4" rx="2" fill="#9AA9B8" />
-            <rect x="294" y="46" width="10" height="74" rx="3" fill="#0B1B2B" />
+            <rect x="294" y="46" width="10" height="74" rx="3" fill="#102D33" />
             {/* chair */}
             <rect x="60" y="106" width="14" height="88" rx="7" fill="#C9D3DC" />
             <rect x="64" y="192" width="112" height="12" rx="6" fill="#C9D3DC" />
@@ -53,11 +53,11 @@ export default function Posture() {
               <line x1="134" y1="161" x2="210" y2="147" strokeWidth="11" />
             </g>
             <circle cx="134" cy="72" r="19" fill="#DCE3EA" />
-            <circle cx="142" cy="69" r="2.2" fill="#0B1B2B" />
+            <circle cx="142" cy="69" r="2.2" fill="#102D33" />
             {/* spine of keys */}
             {SPINE.map(([cx, cy, r]) => (
               <g key={cy} transform={`rotate(${r} ${cx} ${cy})`}>
-                <rect x={cx - 8} y={cy - 4} width="16" height="8" rx="3.2" fill="#0B1B2B" />
+                <rect x={cx - 8} y={cy - 4} width="16" height="8" rx="3.2" fill="#102D33" />
                 <rect x={cx - 6.5} y={cy - 3} width="13" height="4.4" rx="2" fill="#4FE3C1" />
               </g>
             ))}

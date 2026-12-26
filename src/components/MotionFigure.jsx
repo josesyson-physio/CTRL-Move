@@ -6,8 +6,8 @@
 const KEYS = [94, 104, 114, 124, 134];
 
 export default function MotionFigure({ motion = 'breathe', tempo = 'normal', dark = false, size = '100%', label, tight = false }) {
-  const body = dark ? '#4FE3C1' : '#0B1B2B';
-  const key = dark ? '#0B1B2B' : '#4FE3C1';
+  const body = dark ? '#4FE3C1' : '#102D33';
+  const key = dark ? '#102D33' : '#4FE3C1';
   const soft = dark ? 'rgba(79,227,193,.28)' : 'rgba(11,27,43,.12)';
   const wrist = motion === 'wrist';
   const dur = tempo === 'slow' ? '4.2s' : '2.6s';

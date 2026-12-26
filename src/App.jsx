@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { go, match, useRoute } from './lib/router.jsx';
 import { StoreProvider, useStore } from './lib/store.jsx';
-import { Toasts, Wordmark } from './components/ui.jsx';
-import { PILLARS } from './screens/Mission.jsx';
+import { Toasts } from './components/ui.jsx';
+import Bench from './components/Bench.jsx';
+import { buildPlan } from './lib/plan.js';
 import Splash from './screens/Splash.jsx';
 import Home from './screens/Home.jsx';
 import PainMap from './screens/PainMap.jsx';
@@ -35,6 +36,8 @@ import Plan from './screens/Plan.jsx';
 import Progress from './screens/Progress.jsx';
 import Report from './screens/Report.jsx';
 import Science from './screens/Science.jsx';
+import Library from './screens/Library.jsx';
+import Journal from './screens/Journal.jsx';
 
 function Screen() {
   const { path, query } = useRoute();
@@ -42,6 +45,11 @@ function Screen() {
   const device = useRef(null);
 
   useEffect(() => { if (device.current) device.current.scrollTop = 0; }, [path]);
+  // Reduce motion and larger text are app settings as well as system ones.
+  useEffect(() => {
+    document.documentElement.classList.toggle('still', !!s.settings.still);
+    document.documentElement.classList.toggle('largeGuide', !!s.settings.large);
+  }, [s.settings.still, s.settings.large]);
 
   let el;
   let p;
@@ -66,7 +74,11 @@ function Screen() {
   else if (path === '/plan') el = <Plan />;
   else if (path === '/progress') el = <Progress />;
   else if (path === '/report') el = <Report key={query.get('id') || ''} id={query.get('id')} />;
-  else if (path === '/science') el = <Science />;
+  else if (path === '/science' || path === '/evidence') el = <Science />;
+  else if (path === '/library') el = <Library key={query.get('group') || 'All'} group={query.get('group') || 'All'} />;
+  else if (path === '/move') el = <Library key="Move" group="Move" />;
+  else if (path === '/workplace') el = <Library key="Desk" group="Desk" />;
+  else if (path === '/journal') el = <Journal />;
   else if (path === '/feed') el = <Feed />;
   else if (path === '/feed/new') el = <PhysioUpload key={query.get('type') || ''} initialType={query.get('type')} />;
   else if (path === '/shots') el = <Shots start={query.get('i')} />;
@@ -88,43 +100,33 @@ function Screen() {
   return <div className="device" ref={device}>{el}</div>;
 }
 
-// Desktop-only panel beside the phone frame.
-function Vision() {
-  return (
-    <aside className="vision" aria-label="About Ctrl+Move">
-      <Wordmark big />
-      <h2>Preventive health, <em>one move</em> at a time.</h2>
-      <p>Ctrl+Move is a physiotherapist in your pocket for people who work at desks. It spots early strain, nudges you to move before pain starts, and makes staying well feel like a game.</p>
-      <div className="pillars">
-        {PILLARS.map((x) => (
-          <div className="pillar" key={x.t}><b>{x.t}</b><span>{x.d}</span></div>
-        ))}
-      </div>
-      <div className="made">BY MOTIONPLUS PHYSIO · OPEN ON YOUR PHONE TO INSTALL</div>
-    </aside>
-  );
+// Desktop sidebar, shown once the user has set up the app.
+function Side() {
+  const { s } = useStore();
+  return s.onboarded ? <Bench /> : null;
 }
 
-// Fires the "time to move" reminder when a work block ends.
+// Fires the break reminder when the focus timer ends. No reminders while movement is paused.
 function SitWatcher() {
   const { s, actions, toast } = useStore();
+  const paused = buildPlan(s).paused;
   useEffect(() => {
-    if (!s.sit.start || s.sit.notified) return undefined;
+    if (!s.sit.start || s.sit.notified || paused) return undefined;
     const check = () => {
       if (Date.now() - s.sit.start < s.sit.goal * 60000) return;
       actions.markSitNotified();
-      toast('Time to move. Your 90-second desk reset is ready.');
+      toast('Time for a break. Choose a pause that suits you.');
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('Time to move', { body: 'Your desk reset is ready in Ctrl+Move.', icon: './icon.svg' });
+          new Notification('Time to move', { body: 'Your desk break is ready in Ctrl+Move.', icon: './icon.svg' });
         }
       } catch (e) { /* some browsers only allow notifications from a service worker */ }
-      if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+      if (s.settings.haptics !== false && navigator.vibrate) navigator.vibrate([120, 80, 120]);
     };
     check();
     const t = setInterval(check, 10000);
     return () => clearInterval(t);
-  }, [s.sit.start, s.sit.notified, s.sit.goal]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.sit.start, s.sit.notified, s.sit.goal, paused, s.settings.haptics]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -132,7 +134,7 @@ export default function App() {
   return (
     <StoreProvider>
       <div className="stage">
-        <Vision />
+        <Side />
         <Screen />
       </div>
       <SitWatcher />

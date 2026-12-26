@@ -328,11 +328,11 @@ function drawPip(c, S, score) {
   if (!c || !S) return;
   const g = c.getContext('2d');
   const color = COLORS[S.state] || COLORS.good;
-  g.fillStyle = '#0B1B2B';
+  g.fillStyle = '#102D33';
   g.fillRect(0, 0, 320, 180);
   const sc = S.state === 'away' ? 0 : Math.round(S.ema);
   g.lineWidth = 14;
-  g.strokeStyle = '#1B3249';
+  g.strokeStyle = '#1D5756';
   g.beginPath(); g.arc(90, 90, 58, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = color;
   g.beginPath(); g.arc(90, 90, 58, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * sc) / 100); g.stroke();

@@ -9,7 +9,7 @@ export default function ShotCard({ sh, s, wide = false }) {
   return (
     <Link to={`/shots?i=${sh.id}`} className={'shot-card' + (wide ? ' wide' : '')} aria-label={`Health Shot: ${sh.title}, by ${name}`}>
       {sh.mediaUrl ? <video src={sh.mediaUrl} muted playsInline preload="metadata" /> : <span className="sc-fig"><MotionFigure motion={sh.motion} dark /></span>}
-      <span className="sc-len"><PlayGlyph size={10} color="#0B1B2B" />{sh.sec || 30}s</span>
+      <span className="sc-len"><PlayGlyph size={10} color="#102D33" />{sh.sec || 30}s</span>
       <span className="sc-text">
         <b>{sh.title}</b>
         <span>{name}</span>

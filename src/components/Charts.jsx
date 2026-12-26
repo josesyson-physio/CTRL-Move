@@ -3,8 +3,8 @@ import { useId, useRef, useState } from 'react';
 // Small, quiet charts: 2px lines, ringed dots, 1px solid grid, a dashed
 // reference line, hover/tap tooltips and a table view. Series colours were
 // validated for contrast and colour-blind separation on white.
-export const SERIES = { primary: '#1E9E83', secondary: '#7C6AF0' };
-const INK = '#0B1B2B'; const INK2 = '#5B6B7C'; const GRID = '#E6EAF0'; const SURFACE = '#FFFFFF';
+export const SERIES = { primary: '#1E9E83', secondary: '#C2571A' };
+const INK = '#102D33'; const INK2 = '#5B6B7C'; const GRID = '#E6EAF0'; const SURFACE = '#FFFFFF';
 
 const W = 340; const H = 170; const PAD = { l: 34, r: 44, t: 14, b: 26 };
 const fmtDay = (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });

@@ -109,7 +109,10 @@ export function weekOf(s, now = Date.now()) {
 
 export function buildPlan(s, now = Date.now()) {
   const flag = redFlagLevel(s.redFlags && s.redFlags.answers);
-  const paused = (flag === 'emergency' || flag === 'soon') && !(s.redFlags && s.redFlags.cleared);
+  const flagPaused = (flag === 'emergency' || flag === 'soon') && !(s.redFlags && s.redFlags.cleared);
+  // Movement also pauses after a discomfort rating of 7/10 or more, or one that got worse after a break.
+  const paused = flagPaused || !!s.discomfortPause;
+  const pauseReason = flagPaused ? 'flag' : s.discomfortPause ? 'discomfort' : null;
   const scan = latest(selfScans(s));
   const chk = latest(s.checkins);
   const w = s.work || {};
@@ -120,7 +123,7 @@ export function buildPlan(s, now = Date.now()) {
   const seed = Math.floor(now / DAY);
 
   const due = [];
-  if (!s.redFlags) due.push({ id: 'safety', title: 'Safety check', sub: '9 quick questions before you start', to: '/checkin' });
+  if (!s.redFlags) due.push({ id: 'safety', title: 'Safety check', sub: '11 quick questions before you start', to: '/checkin' });
   if (!scan) due.push({ id: 'scan', title: 'AI Posture Scan', sub: 'Measure your posture with the camera', to: '/ai-scan' });
   else if (now - scan.at > 14 * DAY) due.push({ id: 'scan', title: 'Rescan your posture', sub: 'Every 2 weeks shows your progress', to: '/ai-scan' });
   if (!chk) due.push({ id: 'checkin', title: 'Body Check-in', sub: 'Where you feel strain, 2 minutes', to: '/checkin' });
@@ -128,7 +131,7 @@ export function buildPlan(s, now = Date.now()) {
   if (!s.desk) due.push({ id: 'desk', title: 'Desk Audit', sub: '19 points, adapted from OSHA', to: '/desk' });
 
   if (paused) {
-    return { paused: true, flag, focus, week, stage, slots: [], weekly: [], due, scan, chk };
+    return { paused: true, pauseReason, flag, focus, week, stage, slots: [], weekly: [], due, scan, chk };
   }
 
   // Posture session: what the scan found, else the top focus areas.
@@ -178,7 +181,7 @@ export function buildPlan(s, now = Date.now()) {
     { id: 'strengthDays', title: 'Strength days', unit: 'days', value: doneDays.length, target: 5, source: 'andersen2011', why: 'The trial dose: 2 minutes, 5 days a week.' },
   ];
 
-  return { paused: false, flag, focus, week, stage, slots, weekly, due, scan, chk };
+  return { paused: false, pauseReason: null, flag, focus, week, stage, slots, weekly, due, scan, chk };
 }
 
 // Monday of this week as a day key.
@@ -187,6 +190,11 @@ export function weekKey(now = Date.now()) {
   const dow = (d.getDay() + 6) % 7;
   d.setDate(d.getDate() - dow);
   return dayKey(d);
+}
+
+// True when every slot in today's plan has reached its target.
+export function allDoneFor(plan) {
+  return (today) => plan.slots.every((x) => (today[x.id] || 0) >= x.target);
 }
 
 export function slotProgress(slot, doneToday) {

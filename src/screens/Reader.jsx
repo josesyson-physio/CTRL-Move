@@ -93,13 +93,13 @@ function Block({ b }) {
       return (
         <figure className="art-fig" aria-label="Every stroke is different: some people recover quickly, some slowly, some need lifelong support">
           <svg viewBox="0 0 344 150" width="100%" aria-hidden="true">
-            <circle cx="32" cy="75" r="26" fill="#0B1B2B" />
+            <circle cx="32" cy="75" r="26" fill="#102D33" />
             <text x="32" y="79" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4FE3C1" fontFamily="var(--f-display)">Stroke</text>
             <path d="M60 70 C 110 30, 150 24, 196 24" stroke="#4FE3C1" strokeWidth="4" fill="none" strokeLinecap="round" />
             <path d="M60 75 C 110 75, 150 75, 196 75" stroke="#7FB6E8" strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray="10 6" />
             <path d="M60 80 C 110 120, 150 126, 196 126" stroke="#C9D3DC" strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray="3 7" />
             {b.items.map((t, i) => (
-              <text key={t} x="204" y={[28, 79, 130][i]} fontSize="12" fontWeight="600" fill="#0B1B2B" fontFamily="var(--f-ui)">{t}</text>
+              <text key={t} x="204" y={[28, 79, 130][i]} fontSize="12" fontWeight="600" fill="#102D33" fontFamily="var(--f-ui)">{t}</text>
             ))}
           </svg>
           <figcaption>Every stroke is different. Every path is valid.</figcaption>
@@ -132,7 +132,7 @@ function Block({ b }) {
             </div>
           ))}
           <div className="flow-end">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1B2B" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#102D33" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
             {b.end}
           </div>
         </figure>
@@ -142,7 +142,7 @@ function Block({ b }) {
         <ol className="art-tl">
           {b.stages.map((st, i) => (
             <li key={st.title} className="tl-item">
-              <span className="tl-dot" style={{ background: ['#C9F3E8', '#8CEBD4', '#4FE3C1', '#0B1B2B'][i] }}>
+              <span className="tl-dot" style={{ background: ['#C9F3E8', '#8CEBD4', '#4FE3C1', '#102D33'][i] }}>
                 {i === 3 && <span style={{ color: '#4FE3C1', fontWeight: 800 }}>∞</span>}
               </span>
               <div className="tl-body">
@@ -176,7 +176,7 @@ function Block({ b }) {
         <figure className="art-fig" aria-label="Recovery has good days and frustrating days">
           <svg viewBox="0 0 320 120" width="100%" aria-hidden="true">
             <path d="M10 92 C 40 92, 46 60, 72 66 S 104 98, 128 80 S 160 36, 186 52 S 214 78, 240 46 S 280 22, 310 20" fill="none" stroke="#4FE3C1" strokeWidth="4" strokeLinecap="round" />
-            <circle cx="186" cy="52" r="5" fill="#0B1B2B" /><text x="168" y="34" fontSize="11.5" fontWeight="600" fill="#0B1B2B" fontFamily="var(--f-ui)">Good day</text>
+            <circle cx="186" cy="52" r="5" fill="#102D33" /><text x="168" y="34" fontSize="11.5" fontWeight="600" fill="#102D33" fontFamily="var(--f-ui)">Good day</text>
             <circle cx="128" cy="80" r="5" fill="#9AA9B8" /><text x="96" y="108" fontSize="11.5" fontWeight="600" fill="#4A4F58" fontFamily="var(--f-ui)">Frustrating day</text>
             <path d="M10 112 H310" stroke="#E4E6EA" strokeWidth="2" />
           </svg>
@@ -190,12 +190,12 @@ function Block({ b }) {
           <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
             <circle cx="70" cy="70" r={R} fill="none" stroke="#E3FAF4" strokeWidth="16" />
             <circle cx="70" cy="70" r={R} fill="none" stroke="#4FE3C1" strokeWidth="16" strokeDasharray={`${(C * 23) / 24} ${C}`} transform="rotate(-75 70 70)" />
-            <circle cx="70" cy="70" r={R} fill="none" stroke="#0B1B2B" strokeWidth="16" strokeDasharray={`${C / 24} ${C}`} transform="rotate(-90 70 70)" />
-            <text x="70" y="68" textAnchor="middle" fontSize="26" fontWeight="800" fill="#0B1B2B" fontFamily="var(--f-display)">24h</text>
+            <circle cx="70" cy="70" r={R} fill="none" stroke="#102D33" strokeWidth="16" strokeDasharray={`${C / 24} ${C}`} transform="rotate(-90 70 70)" />
+            <text x="70" y="68" textAnchor="middle" fontSize="26" fontWeight="800" fill="#102D33" fontFamily="var(--f-display)">24h</text>
             <text x="70" y="86" textAnchor="middle" fontSize="10" fontWeight="700" fill="#4A4F58" fontFamily="var(--f-ui)">YOUR DAY</text>
           </svg>
           <div className="day-legend">
-            <span><i style={{ background: '#0B1B2B' }} /><b>1 hour</b> in the clinic</span>
+            <span><i style={{ background: '#102D33' }} /><b>1 hour</b> in the clinic</span>
             <span><i style={{ background: '#4FE3C1' }} /><b>23 hours</b> everywhere else</span>
           </div>
           <figcaption style={{ textAlign: 'left' }}>{b.caption}</figcaption>
@@ -212,7 +212,7 @@ function Block({ b }) {
                 <g key={i}>
                   <path d={`M${x - 30} 120 C ${x - 20} 110, ${x + 20} 110, ${x + 30} 120`} fill="none" stroke="#C9D3DC" strokeWidth="8" strokeLinecap="round" />
                   <line x1={x} y1="112" x2={x + lean * 0.9} y2="78" stroke={['#4FE3C1', '#FFA77A', '#D9401F'][i]} strokeWidth="7" strokeLinecap="round" />
-                  <circle cx={x + lean * 1.4} cy={62 + i * 3} r="17" fill="#0B1B2B" />
+                  <circle cx={x + lean * 1.4} cy={62 + i * 3} r="17" fill="#102D33" />
                   <rect x={x - 26} y="134" width="52" height="6" rx="3" fill="#E4E6EA" />
                   <rect x={x - 26} y="134" width={[16, 34, 52][i]} height="6" rx="3" fill={['#4FE3C1', '#FFA77A', '#D9401F'][i]} />
                 </g>
@@ -240,7 +240,7 @@ function Block({ b }) {
           {b.items.map((t, i) => (
             <span key={t} className="tri-wrap">
               {i > 0 && <span className="tri-plus" aria-hidden="true">+</span>}
-              <span className="tri" style={{ background: ['#0B1B2B', '#4FE3C1', '#E3FAF4'][i], color: i === 0 ? '#4FE3C1' : '#0B1B2B' }}>
+              <span className="tri" style={{ background: ['#102D33', '#4FE3C1', '#E3FAF4'][i], color: i === 0 ? '#4FE3C1' : '#102D33' }}>
                 <Icon name={['home', 'pulse', 'spark'][i]} size={20} width={2} />
                 {t}
               </span>
@@ -279,13 +279,13 @@ function Block({ b }) {
             <text x="240" y="164" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#B5341A" fontFamily="var(--f-ui)">Foundation leaning</text>
             <path d="M40 146 H120 M200 146 H280" stroke="#C9D3DC" strokeWidth="3" strokeLinecap="round" />
             {[0, 1, 2, 3, 4].map((i) => (
-              <rect key={`a${i}`} x={66} y={124 - i * 20} width="28" height="14" rx="5" fill={i === 1 || i === 2 ? '#4FE3C1' : '#0B1B2B'} />
+              <rect key={`a${i}`} x={66} y={124 - i * 20} width="28" height="14" rx="5" fill={i === 1 || i === 2 ? '#4FE3C1' : '#102D33'} />
             ))}
-            <circle cx="80" cy="16" r="11" fill="#0B1B2B" />
+            <circle cx="80" cy="16" r="11" fill="#102D33" />
             {[[226, 124, 0], [232, 104, 10], [242, 85, 18], [256, 68, 24], [270, 53, 30]].map(([x, y, r], i) => (
-              <rect key={`b${i}`} x={x} y={y} width="28" height="14" rx="5" fill={i === 1 || i === 2 ? '#FFA77A' : '#0B1B2B'} transform={`rotate(${r} ${x + 14} ${y + 7})`} />
+              <rect key={`b${i}`} x={x} y={y} width="28" height="14" rx="5" fill={i === 1 || i === 2 ? '#FFA77A' : '#102D33'} transform={`rotate(${r} ${x + 14} ${y + 7})`} />
             ))}
-            <circle cx="298" cy="38" r="11" fill="#0B1B2B" />
+            <circle cx="298" cy="38" r="11" fill="#102D33" />
             <text x="110" y="76" fontSize="10.5" fontWeight="700" fill="#4A4F58" fontFamily="var(--f-ui)">thoracic</text>
           </svg>
           <div className="rc-chips" style={{ justifyContent: 'center', marginTop: 6 }}>
@@ -319,13 +319,13 @@ function Block({ b }) {
               const x = 150 + R * Math.cos(a); const y = 130 + R * Math.sin(a);
               return (
                 <g key={t}>
-                  <circle cx={x} cy={y} r="30" fill={i === 0 ? '#0B1B2B' : '#FFFFFF'} stroke="#0B1B2B" strokeWidth="2" />
-                  <text x={x} y={y + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={i === 0 ? '#4FE3C1' : '#0B1B2B'} fontFamily="var(--f-display)">{t}</text>
+                  <circle cx={x} cy={y} r="30" fill={i === 0 ? '#102D33' : '#FFFFFF'} stroke="#102D33" strokeWidth="2" />
+                  <text x={x} y={y + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={i === 0 ? '#4FE3C1' : '#102D33'} fontFamily="var(--f-display)">{t}</text>
                 </g>
               );
             })}
             <text x="150" y="126" textAnchor="middle" fontSize="13" fontWeight="700" fill="#4A4F58" fontFamily="var(--f-ui)">{b.centerTop}</text>
-            <text x="150" y="146" textAnchor="middle" fontSize="18" fontWeight="800" fill="#0B1B2B" fontFamily="var(--f-display)">{b.center}</text>
+            <text x="150" y="146" textAnchor="middle" fontSize="18" fontWeight="800" fill="#102D33" fontFamily="var(--f-display)">{b.center}</text>
           </svg>
           <figcaption>{b.caption}</figcaption>
         </figure>

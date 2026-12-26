@@ -134,7 +134,7 @@ function ScanArt() {
   return (
     <svg viewBox="0 0 160 160" width="100%" height="100%">
       <defs>
-        <linearGradient id="sa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4FE3C1" /><stop offset="1" stopColor="#8B7CF6" /></linearGradient>
+        <linearGradient id="sa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4FE3C1" /><stop offset="1" stopColor="#096D5D" /></linearGradient>
       </defs>
       <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="2" />
       <line x1="80" y1="10" x2="80" y2="150" stroke="rgba(255,255,255,.35)" strokeDasharray="4 5" />

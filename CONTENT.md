@@ -45,3 +45,12 @@ The player shows it automatically, muted and looping, while the timer runs.
 | `src/data/science.js` | Every study the app cites, what it found and how Ctrl+Move uses it (shown on The science page). |
 
 Scans of other people (camp/clinic mode) are saved with a client name and never feed the user's own plan.
+
+## Desk breaks and the self-care library
+
+| File | What it controls |
+|---|---|
+| `src/data/breaks.js` | The 8 guided breaks: title, length, cue, tip, which plan item they count towards, and the break research shown on The science |
+| `src/data/library.js` | The 24 self-care guides (why, 3 steps, limits, sources), the source list, and the Learn Anywhere topic links (pinned to one source revision) |
+
+Each guide's steps are separated by `|`. Keep every guide to three steps, one limit and at least one public source. Breaks and guides are general wellness guidance for adults; anything that sounds like treatment for a condition belongs in a physio's own exercise library instead.

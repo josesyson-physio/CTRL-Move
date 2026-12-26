@@ -75,7 +75,7 @@ export default function Exercise({ id }) {
           </div>
         ) : (
           <button className="btn lime md block" onClick={() => setRunning(!running)}>
-            {running ? 'Pause' : <><PlayGlyph size={16} color="#0B1B2B" /> {left < x.sec ? 'Resume' : 'Start'}</>}
+            {running ? 'Pause' : <><PlayGlyph size={16} color="#102D33" /> {left < x.sec ? 'Resume' : 'Start'}</>}
           </button>
         )}
         {x.physio !== 'me' && <Link to={`/chat/${x.physio}`} className="btn text block mt8"><Icon name="comment" size={16} /> Ask {who} about this</Link>}

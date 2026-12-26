@@ -75,7 +75,7 @@ export default function PainMap() {
         fill={(i) => (i <= pain ? painTone(i).bg : undefined)} ends={['No pain', 'Unbearable']} />
       <Level title="Comfort level" sub="Overall mobility and ease" value={comfort} label={comfortLabel(comfort)}
         onDown={() => setComfort(Math.max(0, comfort - 1))} onUp={() => setComfort(Math.min(10, comfort + 1))}
-        fill={(i) => (i <= comfort ? '#0B1B2B' : undefined)} ends={['Very stiff', 'Moving freely']} />
+        fill={(i) => (i <= comfort ? '#102D33' : undefined)} ends={['Very stiff', 'Moving freely']} />
 
       {lastLog && (
         <p className="muted pad" style={{ fontSize: 13, marginTop: 14 }}>
@@ -93,12 +93,12 @@ export default function PainMap() {
           <div className="row" style={{ gap: 14, marginTop: 6 }}>
             <span className="alert-ico"><Icon name="alert" size={26} width={2} /></span>
             <div>
-              <div className="eyebrow" style={{ color: 'var(--deep)', fontWeight: 700 }}>Severe pain detected</div>
+              <div className="eyebrow" style={{ color: 'var(--deep)', fontWeight: 700 }}>High rating · pause for advice</div>
               <h2 id="alert-title" style={{ margin: '4px 0 0', fontFamily: 'var(--f-display)', fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>Pain at {alertAt} out of 10</h2>
             </div>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 15, lineHeight: 1.55 }}>
-            This level of pain needs a professional look. We recommend booking a physiotherapy consultation soon, rather than pushing through exercises.
+            Pause exercise and seek prompt medical advice. For chest pain, serious breathing difficulty or new loss of bladder or bowel control, get emergency help now. Movement in Ctrl+Move stays paused until you review the warning signs.
           </p>
           <div className="flags">
             <b style={{ fontSize: 14 }}>Get urgent medical care if you also have</b>
@@ -110,8 +110,8 @@ export default function PainMap() {
             </ul>
           </div>
           <div className="stack">
-            <Link to="/consult?match=1" className="btn ink block"><Icon name="search" size={18} width={2} /> Find a physiotherapist</Link>
-            <Link to="/relief" className="btn block md">Gentle relief, only if pain allows</Link>
+            <Link to="/checkin" className="btn ink block">Review warning signs</Link>
+            <Link to="/consult?match=1" className="btn block md"><Icon name="search" size={18} width={2} /> Find a physiotherapist</Link>
             <button className="btn text" onClick={() => setAlertAt(null)}>Edit my answers</button>
           </div>
         </Sheet>

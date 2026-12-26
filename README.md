@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/screens/home.png" width="200" alt="Ctrl+Move home screen with the 6-minute baseline: body check-in, AI posture scan and desk audit" />
+  <img src="docs/screens/home.png" width="200" alt="Ctrl+Move Today screen: check in, log pain, a landscape postcard break and your body today" />
+  <img src="docs/screens/breaks.png" width="200" alt="A guided desk break with a discomfort rating before you start" />
   <img src="docs/screens/ai-scan.png" width="200" alt="AI Posture Scan start screen" />
   <img src="docs/screens/plan.png" width="200" alt="Your Move Plan with today's prescription" />
-  <img src="docs/screens/guard.png" width="200" alt="Posture Guard settings" />
 </p>
 
 <h1 align="center">Ctrl+Move</h1>
@@ -53,7 +53,13 @@ Every threshold lives in one file (`src/lib/posture.js`, `NORMS`) with its sourc
 
 **Your Move Plan (prevent).** A daily prescription built from your results, using trial doses: 2 minutes of band raises a day (Andersen et al., *Pain* 2011), active micro-breaks (Waongenngarm et al. 2021), 20-20-20 eye breaks, standing time building towards 2 hours (Buckley et al., *BJSM* 2015) and 150 minutes of weekly activity (WHO 2020). Doses step up over 4 weeks. Sessions play with an animated guide, a voice coach and vibration cues. **Progress** charts posture, pain, plan adherence and Posture Guard time.
 
-Every source is listed in the app under **The science** (`src/data/science.js`).
+**Guided desk breaks, focus timer and self-care library.** Eight short breaks (eyes, shoulders, walk, seated reset, upper-back turn, seated marching, look left and right, quiet breathing) open as a sheet with a landscape postcard, a voice cue and an optional discomfort rating before and after. A finished break goes into **My week** and counts towards the plan's micro-breaks or eye breaks. A rating of 7/10 or more, or one that gets worse after a break, pauses movement until the safety answers are reviewed. A focus timer (20–60 minutes) reminds you to take a break. The **self-care library** has 24 guides in four groups (Move, Desk, Understand, Get help), each with steps, limits and public sources (NHS, OSHA, HSE, NEI, Cochrane), plus a link to the matching Learn Anywhere topic. **My week** shows the last 7 days and prepares a plain-text summary to copy for a physio.
+
+Every source is listed in the app under **The science** (`src/data/science.js`, `src/data/breaks.js`, `src/data/library.js`).
+
+## Design
+
+The look is **paper and green**, designed by Astra: calm paper surfaces (`#F7F7F0`), deep green (`#123E3E`) and teal (`#096D5D`), white cards with soft borders, and landscape postcards for breaks. Fonts (Figtree, Schibsted Grotesk, DM Mono) are self-hosted, so the app makes no third-party requests. On wide screens a sidebar replaces the tab bar. Settings include reduce motion and larger guidance text.
 
 ## What's inside
 
@@ -61,17 +67,18 @@ Every source is listed in the app under **The science** (`src/data/science.js`).
 - **System status**: one score (0–100%) across neck, shoulders, back, wrists, hips and legs, and eyes. It's built from your latest Hardware Scan, and pain you log pulls it down.
 - **Hardware Scan**: six quick self-tests, one per body system, with results by area and a recommended routine.
 - **Pain map**: front and back body views with tap-to-mark zones, plus pain (0–10) and comfort steppers.
-- **High-pain alert**: at 8/10 or above, the app lists the warning signs that need urgent medical care and routes to a physio. It does not push exercises.
+- **High-pain alert**: at 7/10 or above, the app lists the warning signs that need urgent medical care, pauses movement and routes to a physio. It does not push exercises.
 
 **Move**
-- **Work-block timer**: a countdown with a reminder (browser notification and vibration where supported).
+- **Focus timer**: 20, 30, 45 or 60 minutes, then a break reminder (browser notification and vibration where supported).
+- **Guided desk breaks**: eight breaks on landscape postcards, with discomfort ratings and a journal.
 - **Quick Relief**: eight physio routines, a "Recommended for you" pick from your scan, and a player with a timer and room for physio video.
 - **Desk reset**: a 90-second sequence of chin tucks, wrist stretch and eye reset.
 
 **Play**
 - **Pain Bingo**: a 5×5 symptom card. Every one of the 25 symptoms opens a guide with 5 physio exercises, simple tips and safety advice from the MotionPlus *Bingo for Pain* protocol, plus a timed routine. Each line clears for +50 XP and unlocks a relief routine. XP is capped per day, so it can't be farmed. Some symptoms (numbness, racing heart) show a "see a doctor" note.
 - **Muscle Challenge**: eight strength checks with XP for each.
-- **Levels, streaks and 8 badges.**
+- **Levels, streaks and 14 badges.**
 
 **Community and care**
 - **Physio feed**, Instagram-style: physio stories, reels, articles and quick tips, with likes, saves, and "Try this routine" for +25 XP.
@@ -82,7 +89,7 @@ Every source is listed in the app under **The science** (`src/data/science.js`).
 ## Built for trust
 
 - **Honest by design.** Ctrl+Move is a wellness and early-warning tool, not a diagnosis, and every screen that touches pain says so.
-- **Private by default.** All data stays on the user's device (`localStorage`). Camera frames are analysed on the device and never uploaded or recorded; scan photos are stored as small thumbnails on the device only, and can be deleted. Export gives the user their own JSON file.
+- **Private by default.** All data stays on the user's device (`localStorage`), and the app loads nothing from other websites. Camera frames are analysed on the device and never uploaded or recorded; scan photos are stored as small thumbnails on the device only, and can be deleted. Export gives the user their own JSON file.
 - **Safety first.** A red-flag screen comes before any exercise plan, and the plan pauses until a doctor has cleared the person.
 - **Evidence-based.** Thresholds and doses cite their studies in the app.
 - **Accessible.** Real buttons and links, 44 px touch targets, labelled icons, text contrast checked, and reduced-motion support.
@@ -110,11 +117,14 @@ All clinical content lives in `src/data/`, separate from the UI, so physios can 
 
 ```
 src/
-  data/         clinical content: zones, scan, challenges, routines, bingo, physios, feed
-  lib/          scoring, state (saved on device), hash router
-  components/   shared UI: icons, tab bar, rings, sheets, body figure
-  screens/      15 screens: Splash, Home, PainMap, Bingo, Scan, ScanResult, Challenge,
-                Relief, Player, Feed, Reader, PhysioUpload, Consult, Profile, Mission
+  data/         clinical content: zones, scan, challenges, routines, bingo, physios, feed,
+                breaks, library (self-care guides), check-in, desk, science
+  lib/          scoring, plan, posture maths, pose engine, state (saved on device), hash router
+  components/   shared UI: icons, tab bar, rings, sheets, body figure, breaks, landscape
+                postcard, focus timer, tool finder, desktop sidebar, charts, pose overlay
+  screens/      Splash, Home (Today), PainMap, Bingo, Scan, Challenge, Relief, Player, Feed,
+                Reader, Consult, Profile, AiScan, Guard, CheckIn, DeskAudit, Plan, Progress,
+                Report, Science, Library, Journal, Studio and others
 public/         index.html, manifest, service worker, icons
 ```
 

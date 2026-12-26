@@ -25,6 +25,15 @@ mkdirSync(`${outdir}/vendor/pose`, { recursive: true });
 for (const f of POSE_FILES) cpSync(`${POSE_SRC}/${f}`, `${outdir}/vendor/pose/${f}`);
 cpSync(`${POSE_SRC}/README.md`, `${outdir}/vendor/pose/README.md`);
 
+// Fonts, self-hosted (SIL Open Font License) so the app makes no third-party requests.
+const FONTS = {
+  'figtree.woff2': 'node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2',
+  'schibsted-grotesk.woff2': 'node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2',
+  'dm-mono-500.woff2': 'node_modules/@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2',
+};
+mkdirSync(`${outdir}/fonts`, { recursive: true });
+for (const [name, src] of Object.entries(FONTS)) cpSync(src, `${outdir}/fonts/${name}`);
+
 // Stamp the service worker cache name so each deploy refreshes offline files.
 const swPath = `${outdir}/sw.js`;
 writeFileSync(swPath, readFileSync(swPath, 'utf8').replace('__BUILD__', String(Date.now())));

@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { Link } from '../lib/router.jsx';
 import { useStore } from '../lib/store.jsx';
-import { buildPlan, dayProgress, slotProgress, weekKey } from '../lib/plan.js';
+import { allDoneFor, buildPlan, dayProgress, slotProgress, weekKey } from '../lib/plan.js';
 import { dayKey } from '../lib/score.js';
 import { MOVES, playLink, sessionSeconds } from '../data/routines.js';
 import { SOURCES } from '../data/science.js';
 import { Icon, Ring, TabBar, TopBar } from '../components/ui.jsx';
+import { BreakSession } from '../components/Breaks.jsx';
+import { BREAKS } from '../data/breaks.js';
+
+const MICRO = BREAKS.filter((b) => b.slot === 'micro');
 
 const short = (id) => {
   const c = SOURCES[id] && SOURCES[id].cite;
@@ -13,9 +18,7 @@ const short = (id) => {
   return m ? `${m[1].split(' ')[0]} ${m[2]}` : '';
 };
 
-export function allDoneFor(plan) {
-  return (today) => plan.slots.every((x) => (today[x.id] || 0) >= x.target);
-}
+export { allDoneFor } from '../lib/plan.js';
 
 export default function Plan() {
   const { s, actions, toast } = useStore();
@@ -25,6 +28,10 @@ export default function Plan() {
   const started = s.plan && s.plan.startedAt;
   const allDone = allDoneFor(plan);
   const tick = (slot, n) => actions.planTick(slot.id, n, slot.xp, slot.target, allDone);
+  const [brk, setBrk] = useState(null);
+  const daySeed = Math.floor(Date.now() / 86400000);
+  const breakFor = (slot, done) => (slot.id === 'eyes' ? 'eyes' : MICRO[(daySeed + done) % MICRO.length].id);
+  const discomfort = plan.pauseReason === 'discomfort';
 
   return (
     <main className="screen">
@@ -34,10 +41,12 @@ export default function Plan() {
         <section className="card mx mt18 safety-card soon">
           <span className="alert-ico"><Icon name="shield" size={24} /></span>
           <h2>Plan paused for your safety</h2>
-          <p>Your safety answers mean a doctor should check you before you exercise. When you've been cleared, tap below to start.</p>
+          <p>{discomfort
+            ? 'You rated discomfort 7/10 or higher, or it got worse after a break. Movement is paused as a precaution. Seek medical advice if it is severe, new or getting worse.'
+            : 'Your safety answers mean a doctor should check you before you exercise. When you have been cleared, tap below to start.'}</p>
           <div className="stack" style={{ gap: 8 }}>
-            <button className="btn block" style={{ background: '#fff' }} onClick={() => { actions.clearRedFlags(); toast('Plan unlocked'); }}>A doctor has cleared me</button>
-            <Link to="/checkin" className="btn text block">Redo the safety check</Link>
+            <button className="btn block" style={{ background: '#fff' }} onClick={() => { actions.clearRedFlags(); toast('Plan unlocked'); }}>{discomfort ? 'A clinician has cleared me' : 'A doctor has cleared me'}</button>
+            <Link to="/checkin" className="btn text block">{discomfort ? 'Review the warning signs' : 'Redo the safety check'}</Link>
           </div>
         </section>
       ) : (
@@ -116,6 +125,7 @@ export default function Plan() {
                         <Link to={playLink(slot.moves, slot.title, slot.id)} className={'btn sm ' + (p.complete ? '' : 'ink')}>
                           <Icon name="playCircle" size={16} /> {p.complete && slot.kind === 'session' ? 'Do again' : 'Start'}
                         </Link>
+                        {slot.kind === 'count' && <button className="btn sm lime" onClick={() => setBrk(breakFor(slot, p.value))}>Guided break</button>}
                         {slot.kind === 'count' && <button className="btn sm" onClick={() => tick(slot, 1)}>I did one</button>}
                       </>
                     )}
@@ -147,6 +157,19 @@ export default function Plan() {
         </>
       )}
 
+      <section className="card list mx mt14">
+        <Link to="/journal" className="routine-row">
+          <span className="num-box" style={{ background: '#D6EEE4', color: '#144C43' }}><Icon name="pulse" size={18} /></span>
+          <span className="grow"><b style={{ display: 'block', fontSize: 15 }}>My week</b><span className="sub">Breaks, discomfort ratings and a summary for your physio</span></span>
+          <Icon name="next" size={18} width={2} />
+        </Link>
+        <Link to="/move" className="routine-row">
+          <span className="num-box" style={{ background: '#FCE4CB', color: '#673A23' }}><Icon name="playCircle" size={18} /></span>
+          <span className="grow"><b style={{ display: 'block', fontSize: 15 }}>Build my breaks</b><span className="sub">8 guided desk breaks with sources</span></span>
+          <Icon name="next" size={18} width={2} />
+        </Link>
+      </section>
+
       <div className="section-head"><h2 className="h-section" style={{ fontSize: 18 }}>Why these areas</h2></div>
       <section className="card list mx">
         {plan.focus.map((f) => (
@@ -160,6 +183,7 @@ export default function Plan() {
         General guidance for healthy adults, not a treatment for an injury. Stop any exercise that causes sharp pain, numbness or dizziness. {started && <button className="btn text" style={{ padding: 0, minHeight: 0, fontSize: 12 }} onClick={() => { actions.restartPlan(); toast('Plan restarted at week 1'); }}>Restart at week 1</button>}
       </p>
       <div className="spacer" />
+      {brk && <BreakSession breakId={brk} onClose={() => setBrk(null)} />}
       <TabBar active="track" />
     </main>
   );

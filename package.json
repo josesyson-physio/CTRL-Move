@@ -9,6 +9,9 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@fontsource/dm-mono": "^6.0.0",
     "@mediapipe/pose": "0.5.1675469404",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

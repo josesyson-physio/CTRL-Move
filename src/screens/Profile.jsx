@@ -3,6 +3,7 @@ import { go, Link } from '../lib/router.jsx';
 import { BADGES, useStore } from '../lib/store.jsx';
 import { dayKey, levelProgress, monthGrid } from '../lib/score.js';
 import { Icon, Sheet, TabBar } from '../components/ui.jsx';
+import { BREAKS } from '../data/breaks.js';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -87,6 +88,24 @@ export default function Profile() {
         </div>
       </section>
 
+      <div className="section-head"><h2 className="h-section" style={{ fontSize: 18 }}>Make it yours</h2></div>
+      <section className="card mx prefs" style={{ padding: '0 16px' }}>
+        <label>
+          First break shown
+          <select value={s.settings.preferredBreak || 'eyes'} onChange={(e) => actions.setSetting('preferredBreak', e.target.value)}>
+            {BREAKS.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
+          </select>
+        </label>
+        {[
+          ['voice', 'Voice coach and break sounds', s.settings.voice !== false],
+          ['haptics', 'Vibrate for breaks and nudges', s.settings.haptics !== false],
+          ['still', 'Reduce motion', !!s.settings.still],
+          ['large', 'Larger guidance text', !!s.settings.large],
+        ].map(([k, label, on]) => (
+          <button key={k} role="switch" aria-checked={on} onClick={() => actions.setSetting(k, !on)}>{label}<i /></button>
+        ))}
+      </section>
+
       <div className="section-head"><h2 className="h-section" style={{ fontSize: 18 }}>Physical parameters</h2></div>
       <section className="card mx" style={{ padding: '0 16px' }}>
         <Param label="Height" placeholder="cm" value={s.params.height} onChange={(v) => actions.setParams({ height: v })} inputMode="numeric" />
@@ -106,13 +125,12 @@ export default function Profile() {
           {s.role === 'physio' ? 'Switch to member mode' : "I'm a physiotherapist"} <Icon name="next" size={18} width={2} />
         </button>
         {s.role === 'physio' && <Link to="/studio" className="link-row">Physio Studio <Icon name="next" size={18} width={2} /></Link>}
+        <Link to="/journal" className="link-row">My week journal <Icon name="next" size={18} width={2} /></Link>
         <Link to="/progress" className="link-row">My progress <Icon name="next" size={18} width={2} /></Link>
+        <Link to="/library" className="link-row">Self-care library <Icon name="next" size={18} width={2} /></Link>
         <Link to="/ai-scan" className="link-row">AI posture scans <Icon name="next" size={18} width={2} /></Link>
         <Link to="/report" className="link-row">Latest posture report <Icon name="next" size={18} width={2} /></Link>
         <Link to="/checkin?weekly=1" className="link-row">Weekly check-in <Icon name="next" size={18} width={2} /></Link>
-        <button className="link-row" onClick={() => actions.setSetting('voice', !(s.settings && s.settings.voice !== false))}>
-          Voice coach during exercises <span className="sub">{s.settings && s.settings.voice === false ? 'Off' : 'On'}</span>
-        </button>
         <Link to="/science" className="link-row">The science behind Ctrl+Move <Icon name="next" size={18} width={2} /></Link>
         <Link to="/consult?tab=my" className="link-row">My tele-therapy sessions <Icon name="next" size={18} width={2} /></Link>
         <Link to="/chat" className="link-row">My chats with physios <Icon name="next" size={18} width={2} /></Link>
@@ -126,7 +144,7 @@ export default function Profile() {
       {confirm && (
         <Sheet labelledBy="reset-title" onClose={() => setConfirm(false)}>
           <h2 id="reset-title" className="h-section">Reset everything?</h2>
-          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>This clears your scans and posture photos, check-ins, plan, pain logs, XP and badges on this device. Export first if you want a copy.</p>
+          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>This clears your scans and posture photos, check-ins, plan, breaks, pain logs, XP and badges on this device. Export first if you want a copy.</p>
           <div className="grid2">
             <button className="btn md" onClick={() => setConfirm(false)}>Cancel</button>
             <button className="btn md ink" style={{ background: 'var(--red)', borderColor: 'var(--red)' }} onClick={() => { actions.resetAll(); setConfirm(false); go('/'); }}>Reset</button>
