@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { go, Link } from '../lib/router.jsx';
 import { useStore } from '../lib/store.jsx';
-import { cameraSupported, frameToCanvas, getPose, loadImageFile, openCamera, stopStream, thumbnail } from '../lib/pose.js';
+import { cameraSupported, engineAvailable, frameToCanvas, getPose, loadImageFile, openCamera, stopStream, thumbnail } from '../lib/pose.js';
+import { LIVE_URL } from '../lib/config.js';
 import { analyzeFront, analyzeSide, bandOf, cvaFrom, describe, detectView, findings, median, NORMS, scoreLabel, scoreScan, scoreTone } from '../lib/posture.js';
 import { playLink } from '../data/routines.js';
 import { beep, buzz, say, unlockAudio } from '../lib/coach.js';
@@ -173,6 +174,7 @@ function Capture({ view, index, total, mode, onDone, onCancel }) {
     live.current = true;
     (async () => {
       try {
+        if (!(await engineAvailable())) { if (alive) setPhase('noengine'); return; }
         setMsg('Loading the AI posture engine…');
         const enginePromise = getPose({ complexity: 1 });
         if (camOk) {
@@ -297,6 +299,7 @@ function Capture({ view, index, total, mode, onDone, onCancel }) {
   };
 
   const vt = VIEW_TEXT[view];
+  if (phase === 'noengine') return <NoEngine onBack={onCancel} />;
   return (
     <main className="screen dark capture-screen">
       <header className="topbar dark">
@@ -595,6 +598,27 @@ export function AiScanResult({ id }) {
         Screening only, not a diagnosis. Rescan in 2 weeks to see the change. If you have pain that spreads, numbness or weakness, see a physiotherapist.
       </p>
       <div className="spacer" />
+    </main>
+  );
+}
+
+// Shown where this copy of the app doesn't carry the AI engine (a preview).
+export function NoEngine({ onBack, what = 'The AI Posture Scan' }) {
+  return (
+    <main className="screen dark">
+      <header className="topbar dark">
+        <button className="icon-btn" onClick={onBack} aria-label="Back"><Icon name="back" width={2} /></button>
+        <div className="topbar-text"><h1 className="h-screen">Open the full app</h1></div>
+      </header>
+      <section className="card mx mt24" style={{ background: 'var(--night)', borderColor: 'var(--night-line)', color: '#fff', padding: 22 }}>
+        <span className="eyebrow" style={{ color: 'var(--lime)' }}>Preview</span>
+        <h2 style={{ fontFamily: 'var(--f-display)', fontSize: 24, lineHeight: 1.15, margin: '8px 0 10px' }}>{what} runs in the full app</h2>
+        <p style={{ margin: 0, color: 'var(--night-soft)', fontSize: 15, lineHeight: 1.55 }}>
+          This preview doesn't include the on-device AI engine. Open Ctrl+Move from its website on your phone or laptop, allow the camera, and everything works offline after the first load.
+        </p>
+        <a className="btn lime block mt18" href={LIVE_URL} target="_blank" rel="noopener noreferrer">Open Ctrl+Move</a>
+        <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--night-text)', textAlign: 'center' }}>{LIVE_URL.replace('https://', '')}</p>
+      </section>
     </main>
   );
 }

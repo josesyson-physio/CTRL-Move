@@ -24,6 +24,19 @@ export const BONES = [
   [7, 2], [2, 0], [0, 5], [5, 8],
 ];
 
+// Is the on-device engine served alongside this copy of the app? (Previews
+// that host only the page don't carry the 24 MB engine.)
+let available = null;
+export async function engineAvailable() {
+  if (available != null) return available;
+  if (typeof window !== 'undefined' && window.Pose) return (available = true);
+  try {
+    const r = await fetch(`${BASE}pose.js`, { method: 'HEAD', cache: 'no-store' });
+    available = r.ok;
+  } catch (e) { available = false; }
+  return available;
+}
+
 let scriptPromise = null;
 function loadEngineScript() {
   if (typeof window !== 'undefined' && window.Pose) return Promise.resolve();

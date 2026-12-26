@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { go, Link } from '../lib/router.jsx';
 import { useStore } from '../lib/store.jsx';
-import { cameraSupported, getPose, openCamera, stopStream } from '../lib/pose.js';
+import { cameraSupported, engineAvailable, getPose, openCamera, stopStream } from '../lib/pose.js';
+import { NoEngine } from './AiScan.jsx';
 import { liveSample, liveScore, median, SENSITIVITY } from '../lib/posture.js';
 import { beep, buzz, say, unlockAudio } from '../lib/coach.js';
 import { playLink } from '../data/routines.js';
@@ -134,6 +135,7 @@ function Live({ onEnd, onCancel }) {
     st.current = S;
     (async () => {
       try {
+        if (!(await engineAvailable())) { if (alive) setUi({ phase: 'noengine' }); return; }
         const pose = await getPose({ complexity: 0, smooth: true });
         const str = await openCamera('user');
         if (!alive) { stopStream(str); return; }
@@ -254,6 +256,7 @@ function Live({ onEnd, onCancel }) {
     } catch (e) { toast('Floating window isn\u2019t supported in this browser.'); }
   };
 
+  if (ui.phase === 'noengine') return <NoEngine onBack={onCancel} what="Posture Guard" />;
   const S = st.current;
   const elapsed = S && S.start ? Date.now() - S.start : 0;
   const uprightPct = S && S.present ? Math.round((S.upright / S.present) * 100) : 100;
