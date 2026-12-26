@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useStore, useTicker } from '../lib/store.jsx';
+import { useStore, useTicker } from '../lib/personal.jsx';
 import { Link } from '../lib/router.jsx';
 import { time } from '../lib/pocket.js';
 

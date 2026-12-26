@@ -1,0 +1,45 @@
+.guideSearch,.gTabs,.gTitle,.gIcon,.gPick{display:flex;align-items:center;gap:10px}
+.guideSearch{background:white;border:1px solid #c7d9ce;border-radius:18px;padding:0 14px}
+.guideSearch input{flex:1;min-width:0;height:50px;border:0;background:transparent;font-size:16px}
+.gTabs{gap:6px;overflow-x:auto;margin:12px 0;scroll-snap-type:x proximity;padding:4px 0;scrollbar-width:thin}
+.gTabs button{flex:none;scroll-snap-align:start;padding:0 14px;background:#e6eee5;border-radius:24px;font-size:14px}
+.gTabs [aria-pressed=true]{background:var(--deepgreen);color:white}
+.gStatus{color:white;background:#133e40;border-radius:20px;padding:18px}
+.gStatus small{color:#d6eee7;display:block;margin-top:8px}
+.gStatus progress{display:block;width:100%;height:10px;margin-top:12px;accent-color:#87dfbb}
+.gPick{justify-content:space-between;border-top:1px solid #ffffff36;margin:6px 0}
+.gPick button:first-child{text-align:left;font-size:15px}
+.gPick button:last-child{width:44px;font-size:22px}
+.gPick button:disabled{opacity:.6}
+.gCount{font-size:13px;color:#455e5c;font-weight:650;margin:14px 0}
+.guide{background:white;border:1px solid #dce6dc;border-radius:21px;margin:10px 0;scroll-margin-top:14px;overflow-wrap:anywhere}
+.guide.reading{border-color:#71ae9e}
+.guide .gTitle{width:100%;padding:14px;text-align:left;font-size:16px;font-weight:750}
+.gTitle span:nth-child(2){flex:1}
+.gTitle small{display:block;margin-top:5px}
+.gTitle[aria-expanded=true]>svg{transform:rotate(90deg)}
+.gIcon{width:42px;height:42px;flex:none;border-radius:15px;justify-content:center;background:#dcf2df;color:#185343}
+.tone2{background:#daecfc;color:#1b4567}.tone3{background:#f8e9ba;color:#694317}.tone4{background:#ffe0d9;color:#882c19}
+.gBody{padding:0 16px 10px}
+.gBody p{margin:0 0 12px}
+.gBody ol{padding-left:22px}
+.gBody li{padding-left:4px;margin-bottom:10px;line-height:1.5}
+.gBody li::marker{color:var(--teal);font-weight:bold}
+.citations a,.citations summary{display:block;color:#086254;font-size:15px;padding:13px 0;min-height:46px;line-height:1.4;font-weight:650;border-top:1px solid #dce6dc;text-decoration:underline;text-underline-offset:3px}
+.citations summary{display:list-item;cursor:pointer}
+.citations small{display:block}
+.bigGuide .gBody li,.largeGuide .gBody li{font-size:19px}
+.pocket .learn .pPrimary{padding:12px}
+.pocket .guide .pQuiet{margin:4px 0}
+.pocket .gTitle:focus-visible{outline-offset:1px}
+.pocket .pPrimary,.pSheet .pPrimary{justify-content:center;text-align:center}
+.sessionCaution{font-size:14px;color:#693c23;margin:6px 0 14px}
+.checkRefs summary{font-weight:650;cursor:pointer;padding:12px 0;color:var(--teal)}
+.pSheet .citations small{font-size:12px}
+.pocket footer a{display:inline-block;min-height:44px;padding:12px 0;color:var(--teal)}
+@media(min-width:900px){.pHead+.learn h1{max-width:73%;margin-top:8px}}
+.pocketClock {margin:12px 0}
+.citations details{margin:8px 0}
+.pocket .gTabs button:focus-visible{outline-offset:-3px}
+.pocket .gPick button{min-width:44px}
+.pocket .pRecord a,.pSheet a{overflow-wrap:anywhere}

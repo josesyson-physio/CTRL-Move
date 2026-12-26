@@ -26,6 +26,7 @@ export const REGION_SPOTS = {
 // Safety screen. Adapted from the IFOMPT red-flag framework (Finucane et al.
 // 2020) and the IFOMPT Cervical Framework (Rushton et al. 2023).
 export const RED_FLAGS = [
+  { id: 'sudden', level: 'emergency', text: 'Sudden one-sided weakness, facial droop, trouble speaking, sudden loss of vision or severe difficulty breathing' },
   { id: 'bilateral', level: 'emergency', text: 'Back pain with pain, tingling, numbness or weakness in both legs' },
   { id: 'bladder', level: 'emergency', text: 'New trouble controlling your bladder or bowels, or numbness around your groin, buttocks or inner thighs' },
   { id: 'vascular', level: 'emergency', text: 'Neck pain with dizziness, double vision, trouble speaking or swallowing, a numb face, or a sudden headache unlike any before' },

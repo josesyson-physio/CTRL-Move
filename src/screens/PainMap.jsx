@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { go, Link } from '../lib/router.jsx';
-import { useStore } from '../lib/store.jsx';
+import { useStore } from '../lib/personal.jsx';
 import { BACK, FRONT, findZone } from '../data/zones.js';
-import { comfortLabel, painLabel, painTone } from '../lib/score.js';
+import { painTone } from '../lib/score.js';
 import { BodyFigure, Icon, Sheet, TopBar } from '../components/ui.jsx';
 
 export default function PainMap() {
@@ -22,15 +22,15 @@ export default function PainMap() {
   const submit = () => {
     if (!chosen.length) { toast('Tap at least one area on the body map'); return; }
     actions.logPain({ zones: chosen, pain, comfort });
-    if (pain >= 8) { setAlertAt(pain); return; }
-    toast('+10 XP · assessment saved');
+    if (pain >= 7) { setAlertAt(pain); return; }
+    toast('Pain log saved');
     setSel({});
     go('/home');
   };
 
   return (
     <main className="screen">
-      <TopBar title="Pain assessment" sub="Select your discomfort zones" right={
+      <TopBar title="Pain log" sub="Select your discomfort zones" right={
         <div style={{ minWidth: 52, height: 44, padding: '0 10px', borderRadius: 14, background: 'var(--ink)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }} aria-label={`${chosen.length} zones selected`}>
           <b style={{ fontFamily: 'var(--f-display)', fontSize: 17, lineHeight: 1 }}>{chosen.length}</b>
           <span style={{ fontSize: 10, color: 'var(--night-text)' }}>zones</span>
@@ -70,10 +70,10 @@ export default function PainMap() {
         </div>
       )}
 
-      <Level title="Pain level" sub="How intense is it right now?" value={pain} label={painLabel(pain)} labelColor={tone.text}
+      <Level title="Pain level" sub="How intense is it right now?" value={pain} label="Your rating" labelColor={tone.text}
         onDown={() => setPain(Math.max(0, pain - 1))} onUp={() => setPain(Math.min(10, pain + 1))}
         fill={(i) => (i <= pain ? painTone(i).bg : undefined)} ends={['No pain', 'Unbearable']} />
-      <Level title="Comfort level" sub="Overall mobility and ease" value={comfort} label={comfortLabel(comfort)}
+      <Level title="Comfort level" sub="Overall mobility and ease" value={comfort} label="Your rating"
         onDown={() => setComfort(Math.max(0, comfort - 1))} onUp={() => setComfort(Math.min(10, comfort + 1))}
         fill={(i) => (i <= comfort ? '#0B1B2B' : undefined)} ends={['Very stiff', 'Moving freely']} />
 
@@ -93,7 +93,7 @@ export default function PainMap() {
           <div className="row" style={{ gap: 14, marginTop: 6 }}>
             <span className="alert-ico"><Icon name="alert" size={26} width={2} /></span>
             <div>
-              <div className="eyebrow" style={{ color: 'var(--deep)', fontWeight: 700 }}>Severe pain detected</div>
+              <div className="eyebrow" style={{ color: 'var(--deep)', fontWeight: 700 }}>High rating · pause for advice</div>
               <h2 id="alert-title" style={{ margin: '4px 0 0', fontFamily: 'var(--f-display)', fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>Pain at {alertAt} out of 10</h2>
             </div>
           </div>

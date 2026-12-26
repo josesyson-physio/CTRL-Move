@@ -1,16 +1,28 @@
 {
-  "name": "Ctrl+Move",
+  "name": "Ctrl+Move Personal",
   "short_name": "Ctrl+Move",
-  "description": "Physio in your pocket. Detect early strain, move on time, level up your body.",
+  "description": "Personal movement breaks, desk checklist and referenced self-care guides.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0B1B2B",
-  "theme_color": "#0B1B2B",
-  "categories": ["health", "fitness", "medical"],
+  "theme_color": "#123e3e",
+  "categories": [
+    "health",
+    "fitness"
+  ],
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
   ]
 }

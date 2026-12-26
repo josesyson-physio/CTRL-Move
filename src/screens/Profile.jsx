@@ -1,7 +1,7 @@
 import { breaks } from '../lib/pocket.js';
 import { useState } from 'react';
 import { go, Link } from '../lib/router.jsx';
-import { useStore } from '../lib/store.jsx';
+import { useStore } from '../lib/personal.jsx';
 import { dayKey, monthGrid } from '../lib/score.js';
 import { Icon, Sheet, TabBar } from '../components/ui.jsx';
 
@@ -40,9 +40,9 @@ export default function Profile() {
           <label htmlFor="name" className="sr-only" style={{ position: 'absolute', left: -9999 }}>Your name</label>
           <input id="name" value={s.name} placeholder="Add your name" onChange={(e) => actions.setName(e.target.value)} maxLength={30}
             style={{ background: 'transparent', border: 0, color: '#fff', fontFamily: 'var(--f-display)', fontSize: 22, fontWeight: 800, letterSpacing: '-.02em', padding: 0, width: '100%' }} />
-          <div className="mono" style={{ fontSize: 12, color: 'var(--night-text)', marginTop: 4 }}>{s.role === 'physio' ? 'PHYSIO · VERIFICATION PENDING' : 'ON THIS DEVICE'}</div>
+          <div className="mono" style={{ fontSize: 12, color: 'var(--night-text)', marginTop: 4 }}>{s.remember?'SAVED IN THIS BROWSER':'THIS TAB ONLY'}</div>
           <div className="row" style={{ gap: 6, marginTop: 8, fontSize: 12, fontWeight: 700, color: 'var(--lime)' }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--lime)' }} />{s.role === 'physio' ? 'Physio mode' : 'Active member'}
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--lime)' }} />{'Personal edition'}
           </div>
         </div>
       </section>
@@ -85,17 +85,14 @@ export default function Profile() {
       </section>
 
       <section className="card mx mt18" style={{ padding: '0 16px' }}>
-        <button className="link-row" onClick={() => { actions.setRole(s.role === 'physio' ? 'user' : 'physio'); toast(s.role === 'physio' ? 'Switched to member mode' : 'Physio mode on · verification pending'); }}>
-          {s.role === 'physio' ? 'Switch to member mode' : "I'm a physiotherapist"} <Icon name="next" size={18} width={2} />
-        </button>
-        {s.role === 'physio' && <Link to="/studio" className="link-row">Physio Studio <Icon name="next" size={18} width={2} /></Link>}
-        <Link to="/progress" className="link-row">My progress <Icon name="next" size={18} width={2} /></Link>
-        <Link to="/ai-scan" className="link-row">AI posture scans <Icon name="next" size={18} width={2} /></Link>
-        <Link to="/report" className="link-row">Latest posture report <Icon name="next" size={18} width={2} /></Link>
+        <p>Notes use browser session storage by default. A restored tab may retain them. If you enable storage, they stay in this browser after closing. Anyone using the same browser profile may see them. Use only a private device. Exported files contain unencrypted health information. Turning storage off removes the persistent copy and keeps this tab’s data.</p>
+        <button className="link-row" role="switch" aria-checked={s.remember} onClick={()=>actions.remember(!s.remember)}>Keep on this device · {s.remember?'On':'Off'}</button>
+        <Link to="/journal" className="link-row">My journal <Icon name="next"/></Link>
+        <Link to="/library" className="link-row">Self-care library <Icon name="next"/></Link>
         <Link to="/checkin?weekly=1" className="link-row">Weekly check-in <Icon name="next" size={18} width={2} /></Link>
         <Link to="/evidence" className="link-row">The science behind Ctrl+Move <Icon name="next" size={18} width={2} /></Link>
-        <button className="link-row" onClick={exportData}>Export my data <Icon name="download" size={18} /></button>
-        <button className="link-row" style={{ color: 'var(--red)' }} onClick={() => setConfirm(true)}>Reset all data <Icon name="next" size={18} width={2} /></button>
+        <button className="link-row" onClick={exportData}>Export my personal data (.json) <Icon name="download" size={18} /></button>
+        <button className="link-row" style={{ color: 'var(--red)' }} onClick={() => setConfirm(true)}>Reset personal edition <Icon name="next" size={18} width={2} /></button>
       </section>
       <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '18px 32px 0' }}>Ctrl+Move v1.0 · by MotionPlus Physio</p>
       <div className="spacer" />
@@ -104,7 +101,7 @@ export default function Profile() {
       {confirm && (
         <Sheet labelledBy="reset-title" onClose={() => setConfirm(false)}>
           <h2 id="reset-title" className="h-section">Reset everything?</h2>
-          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>This clears your scans and posture photos, check-ins, plan, pain logs, guided breaks and settings on this device. Export first if you want a copy.</p>
+          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>This clears personal edition data in this tab and its saved browser copy. Export first if you want a copy.</p>
           <div className="grid2">
             <button className="btn md" onClick={() => setConfirm(false)}>Cancel</button>
             <button className="btn md ink" style={{ background: 'var(--red)', borderColor: 'var(--red)' }} onClick={() => { actions.resetAll(); setConfirm(false); go('/'); }}>Reset</button>

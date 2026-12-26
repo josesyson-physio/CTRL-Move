@@ -1,13 +1,14 @@
 import {useEffect,useState,useRef} from 'react';
 import {FocusClock} from '../components/FocusClock.jsx';
-import {useStore} from '../lib/store.jsx';
+import {useStore} from '../lib/personal.jsx';
 import {dayKey} from '../lib/score.js';
-import {buildPlan} from '../lib/plan.js';
+import {personalPause} from '../lib/pocket.js';
+import {guides} from '../data/guides.js';
 import {Link} from '../lib/router.jsx';
 import {breaks,lengthLabel,time,evidence} from '../lib/pocket.js';
 import {Icon,TabBar,Wordmark} from '../components/ui.jsx';
 import Valley from '../components/Valley.jsx';
-import BreakBuilder from '../components/BreakBuilder.jsx';
+import {Library,References,Credit} from './Library.jsx';
 import {beep,buzz,hush,say,unlockAudio} from '../lib/coach.js';
 import {Finder} from '../components/Workbench.jsx';
 
@@ -89,7 +90,7 @@ function Session({index,close}) {
     change('run');
   }
   function exit(){
-    if(end)actions.ratePocket(record.current,after);
+    if(end)actions.ratePocket(record.current,after);else if(before>=7)actions.pause();
     close();
   }
   useEffect(()=>{
@@ -111,6 +112,10 @@ function Session({index,close}) {
     {phase==='ready'?<>
       <div className="pLine"><b>{lengthLabel(item.seconds)} · {item.label}</b><button className="soundToggle" aria-pressed={!quiet} onClick={()=>{actions.setSetting('voice',quiet);mute(!quiet)}}><Icon name={quiet?'mute':'sound'} size={18}/>{quiet?'Silent':'Voice on'}</button></div>
       <p>{item.cue}</p>
+      <details className="checkRefs"><summary>Sources and background</summary>
+        <References item={guides[index]}/>
+      </details>
+      <div className="sessionCaution">{guides[index].limit}</div>
       <Rating value={before} set={rate} label="Discomfort now"/>
       <div className="pNote">{severe?'You selected 7/10 or above. This app pauses here as a precaution. Seek medical advice before exercising.':'Only start if comfortable. Stop if symptoms worsen. Seek medical advice for new, severe or unexplained symptoms.'} <Link to="/checkin">Safety check</Link></div>
       {severe?<Link to="/checkin" className="pPrimary">Pause and review symptoms</Link>:<Slider run={start}/>}
@@ -121,7 +126,7 @@ function Session({index,close}) {
       <button className="pPrimary" onClick={exit}>Done</button>
       <Link to="/journal" onClick={exit} className="pQuiet">Review my week</Link>
     </>:<>
-      <div className="pScene"><Valley index={index}/><strong role="timer">{time(left)}</strong></div>
+      <div className="pScene"><Valley index={index%4}/><strong role="timer">{time(left)}</strong></div>
       <p>{item.cue}</p>
       <button className="soundToggle" onClick={()=>{if(!quiet)hush();else unlockAudio();actions.setSetting("voice",quiet);mute(!quiet)}}><Icon name={quiet?"mute":"sound"}/>{quiet?"Enable sound":"Mute"}</button>
       <small>{quiet?'Sound is off.':item.tip}</small>
@@ -143,21 +148,21 @@ function Deck({open}) {
     <div className="pLine"><h2>Choose a break</h2><span className="swipeHint">Swipe or use arrows</span></div>
     <div className="rail" ref={rail} role="region" aria-label="Desk breaks" onScroll={e=>{
       const r=e.currentTarget;
-      set(Math.max(0,Math.min(3,Math.round(r.scrollLeft/(r.children[1].offsetLeft-r.children[0].offsetLeft)))));
+      set(Math.max(0,Math.min(order.length-1,Math.round(r.scrollLeft/(r.children[1].offsetLeft-r.children[0].offsetLeft)))));
     }} onKeyDown={e=>{
       if(['ArrowLeft','ArrowRight'].includes(e.key)){
-        e.preventDefault();const i=Math.max(0,Math.min(3,selected+(e.key==='ArrowLeft'?-1:1)));
+        e.preventDefault();const i=Math.max(0,Math.min(order.length-1,selected+(e.key==='ArrowLeft'?-1:1)));
         rail.current.children[i].focus({preventScroll:true});select(i);
       }
     }}>
       {order.map(i=>breaks[i]).map((b,i)=><button key={b.title} className="postcard" onClick={()=>open(order[i])} onFocus={e=>{if(e.target.matches(':focus-visible'))select(i)}}>
-        <Valley index={order[i]}/><span className="pCaption"><small>{lengthLabel(b.seconds)} · {b.label}</small><strong>{b.title}</strong></span><span className="pPlay"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg></span>
+        <Valley index={order[i]%4}/><span className="pCaption"><small>{lengthLabel(b.seconds)} · {b.label}</small><strong>{b.title}</strong></span><span className="pPlay"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg></span>
       </button>)}
     </div>
     <div className="pLine deckControls">
       <button aria-label="Previous break" disabled={!selected} onClick={()=>select(selected-1)}><Icon name="back"/></button>
       <span aria-live="polite">{breaks[order[selected]].intro}</span>
-      <button aria-label="Next break" disabled={selected===3} onClick={()=>select(selected+1)}><Icon name="next"/></button>
+      <button aria-label="Next break" disabled={selected===order.length-1} onClick={()=>select(selected+1)}><Icon name="next"/></button>
     </div>
   </>;
 }
@@ -182,15 +187,19 @@ function Journal(){
     {paired.length>1&&<div className="pNote">{paired.filter(l=>l.after<l.before).length} of {paired.length} paired ratings were lower after a break. Many things can affect these ratings.</div>}
     {!!logs.length&&<button className="pPrimary" onClick={()=>show(!copy)}>{copy?'Hide summary':'Prepare summary for my physio'}</button>}
     {copy&&<><textarea readOnly aria-label="Weekly summary" rows={6} value={summary} onFocus={e=>e.target.select()}/><button className="pQuiet" onClick={async()=>{try{await navigator.clipboard.writeText(summary);toast('Summary copied')}catch{toast('Select the summary and copy it manually')}}}>Copy summary</button></>}
-    <Row to="/progress" title="Plan and activity history" icon="pulse"/>
+    <h2>My notes for this day</h2>
+    {!s.painLogs.some(l=>l.date===day)&&!s.checkins.some(l=>l.date===day)&&<p>No pain logs or body check-ins recorded.</p>}
+    {s.painLogs.filter(l=>l.date===day).map(l=><section key={l.at} className="pRecord">{l.zones.join(', ')} · Pain {l.pain}/10 · Comfort {l.comfort}/10</section>)}
+    {s.checkins.filter(l=>l.date===day).map(l=><section key={l.at} className="pRecord">Weekly symptoms · {Object.entries(l.regions).filter(([,v])=>v.d7).map(([k,v])=>k+' '+v.sev+'/10').join(', ')||'None selected'}</section>)}
     <Row to="/track" title="Log pain on the body map" icon="track"/>
-    <p>Guided breaks are stored in this browser, up to 365 entries. Clearing site data removes them. No summary is sent automatically.</p>
+    <p>The summary includes guided breaks only. No information is sent automatically. This edition keeps up to 365 breaks. <Link to="/profile">Storage settings</Link></p>
   </>;
 }
 
 function Sources(){
   return <><h1>Behind the breaks</h1><p>For the people who build the tools we use every day. While the next build runs, give yourself a moment away from the screen.</p>
     <p>With gratitude, Astra &amp; MotionPlus Physio</p>
+    <Credit/>
     {evidence.map(([title,desc,name,url])=><section key={title} className="pRecord"><h2>{title}</h2><p>{desc}</p><a target="_blank" rel="noreferrer" href={url}>{name} ↗</a></section>)}
     <small>Reviewed 27 December 2026 · General wellness support. Seek professional assessment for persistent or worsening symptoms.</small>
   </>;
@@ -198,14 +207,14 @@ function Sources(){
 export default function Home({page='home'}){
   const {s}=useStore();
   const [session,open]=useState(null);
-  const plan=buildPlan(s);
+  const plan=personalPause(s);
   const blocked=plan.paused;
   const count=(s.pocket||[]).filter(l=>l.date===dayKey()).length;
   const latest=s.pocket?.at(-1);
   const previous=breaks.findIndex(b=>b.title===latest?.title);
   const rated=latest?.before!=null && latest?.after!=null;
   const today=page==='home';
-  const guard=<Link className="pAlert" to="/plan">{plan.flag==='emergency'?'Seek emergency medical care now.':'See a doctor before exercising.'} Review safety advice →</Link>;
+  const guard=<Link className="pAlert" to="/checkin">{plan.flag==='emergency'?'Seek emergency medical care now.':'See a doctor before exercising.'} Review safety advice →</Link>;
   return <main className="screen pocket">
     <div className="pWrap">
       <header className="pLine pHead"><Link to="/home"><Wordmark/></Link><Finder/></header>
@@ -214,10 +223,11 @@ export default function Home({page='home'}){
         <h1>{s.name?'Hi, '+s.name+'.':'Time for a pause?'}</h1>
         <div className="checkPair"><Link to="/checkin"><Icon name="shield"/>Check in</Link><Link to="/track"><Icon name="track"/>Log pain</Link></div>
       </>}
-      {page==='move'&&<h1>Move with me</h1>}
-      {(today||page==='move')&&(blocked?guard:<Deck open={open}/>)}
+
+      {today&&(blocked?guard:<Deck open={open}/>)}
       {session!==null&&!blocked&&<Session index={session} close={()=>open(null)}/>}
       {today&&<>
+        <Row to="/library" title="Self-care library" sub="24 guides · Learn Anywhere topics and sources" icon="feed"/>
         {!blocked&&<div className="mobile-clock pocketClock"><FocusClock/></div>}
         {latest&&<section className="pRecord recent">
           <b>Last break · {latest.title}</b>
@@ -225,29 +235,15 @@ export default function Home({page='home'}){
           {rated && latest.after>latest.before?<Link to="/checkin">Feeling worse? Review symptoms</Link>:<Link to="/journal">See my week</Link>}
           {!blocked&&previous>=0&&rated&&latest.after<latest.before&&latest.after<7&&<button onClick={()=>open(previous)}>Repeat break</button>}
         </section>}
-        <Row to={s.checkins.length?"/plan":"/checkin"} title="My movement plan" sub={s.checkins.length?'Review today’s activities':'Start with a body check-in'} icon="pulse"/>
+
+        <Row to="/move" title="My break sequence" sub="Choose your breaks and their order" icon="playCircle"/>
         <Row to="/workplace" title="Check my workspace" icon="scan"/>
         <Row to="/evidence" title="For the people behind the code" sub="A note from Astra · Research and sources" icon="spark"/>
       </>}
-      {page==='move'&&!blocked&&<>
-        <h2>My routines</h2><BreakBuilder/>
-        <Row to="/plan" title="Daily movement plan" icon="track"/>
-        <Row to="/relief" title="Browse exercises" icon="dumbbell"/>
-        <Row to="/checkin" title="Review symptoms before moving" icon="shield"/>
-      </>}
-      {page==='workplace'&&<>
-        <h1>My workspace</h1>
-        <p>Make one adjustment at a time. Give yourself room to change position throughout the day.</p>
-        <Row to="/desk" icon="check" title="Desk audit" sub={s.desk?'Review my setup':'Check your chair, screen and work surface'}/>
-        <Row to="/posture" icon="track" title="Desk setup guide"/>
-        <Row to="/ai-scan" icon="camera" title="Posture snapshot" sub="Optional camera estimate"/>
-        <Row to="/guard" icon="shield" title="Posture Guard" sub="Optional live reminders"/>
-        <p>A camera angle cannot diagnose pain or predict injury. Use it as a reference only.</p>
-        <Row to="/evidence" title="Read the evidence" icon="feed"/>
-      </>}
+      {['move','library','workplace'].includes(page)&&<Library group={page==='move'?'Move':page==='workplace'?'Desk':'All'} paused={blocked} open={open}/>}
       {page==='journal'&&<Journal/>}
       {page==='evidence'&&<Sources/>}
-      <footer>MotionPlus Physio · Wellness support only</footer>
+      <footer><Link to="/profile">{s.remember?'Saved in this browser':'This tab only · Change storage'}</Link><br/>MotionPlus Physio · Adult wellness support only</footer>
     </div>
     <TabBar active={page}/>
   </main>

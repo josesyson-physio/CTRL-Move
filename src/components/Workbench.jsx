@@ -1,24 +1,21 @@
-import { buildPlan } from '../lib/plan.js';
+import { personalPause } from '../lib/pocket.js';
+import { guides } from '../data/guides.js';
 import { useState, useRef } from 'react';
 import { Link, useRoute } from '../lib/router.jsx';
-import { useStore } from '../lib/store.jsx';
+import { useStore } from '../lib/personal.jsx';
 import { Icon, Wordmark } from './ui.jsx';
 import { FocusClock } from './FocusClock.jsx';
 import Valley from './Valley.jsx';
 
 const tools = [
   ['Body check-in', '/checkin', 'track', 'pain symptoms'],
-  ['Posture scan', '/ai-scan', 'camera', 'ai camera'],
-  ['Desk audit', '/desk', 'check', 'ergonomics chair setup'],
-  ['Posture Guard', '/guard', 'shield', 'camera monitor'],
-  ['Quick relief', '/relief', 'playCircle', 'exercise routines'],
-  ['Pain map', '/track', 'pulse', 'log body tracker'],
-  ['Move plan', '/plan', 'track', 'daily routine'],
-  ['Progress', '/progress', 'pulse', 'history stats'],
-  ['Guided breaks','/move','playCircle','eyes walk seated movement'],
-  ['Weekly journal','/journal','pulse','log comfort progress summary'],
-  ['Research and sources','/evidence','feed','astra science evidence'],
-  ['Desk setup guide','/posture','scan','ergonomics'],
+  ['Self-care library','/library','feed','learn anywhere '+guides.map(g=>g.title).join(' ')],
+  ['Desk checklist','/workplace','check','ergonomics chair setup keyboard monitor mouse'],
+  ['Pain map','/track','pulse','log tracker'],
+  ['My breaks','/move','playCircle','exercise routine timer eyes walk shoulders sitting neck'],
+  ['Weekly journal','/journal','pulse','progress record summary'],
+  ['Research and sources','/evidence','feed','astra science evidence ethics'],
+  ['Storage and preferences','/profile','you','delete reset export access privacy'],
 ];
 
 export function Finder() {
@@ -45,14 +42,14 @@ export function Workbench() {
   const {s} = useStore();
   const {path} = useRoute();
 
-  const links = [['Today','/home','home'],['Move','/move','playCircle'],['Desk','/workplace','scan'],['Journal','/journal','pulse'],tools[6],tools[0],
+  const links = [['Today','/home','home'],['Move','/move','playCircle'],['Desk','/workplace','scan'],['Journal','/journal','pulse'],tools[1],tools[0],
     ['Profile','/profile','you']];
-  if(s.role==='physio') links.unshift(['Studio','/studio','spark']);
+
   return <aside className="bench">
     <Link to="/home"><Wordmark big/></Link>
     <nav aria-label="Workspace">{links.map(([label,to,icon])=>
       <Link key={to} to={to} aria-current={(path==='/'?'/home':path)===to?'page':undefined}><Icon name={icon}/>{label}</Link>)}</nav>
-    {!buildPlan(s).paused && <>
+    {!personalPause(s).paused && <>
     <Link className="mini-view" to="/move"><Valley/><b>Take a guided break <Icon name="arrow"/></b></Link>
     <FocusClock/>
     </>}

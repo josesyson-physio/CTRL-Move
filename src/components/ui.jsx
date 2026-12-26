@@ -1,5 +1,5 @@
 import { Link, back as goBack } from '../lib/router.jsx';
-import { useStore } from '../lib/store.jsx';
+import { useStore } from '../lib/personal.jsx';
 
 /* ---------- icons (stroke, 24px grid) ---------- */
 const PATHS = {

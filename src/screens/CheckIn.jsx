@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import { go, Link } from '../lib/router.jsx';
-import { useStore } from '../lib/store.jsx';
-import { RED_FLAGS, REGIONS, redFlagLevel, WORK_QUESTIONS } from '../data/checkin.js';
-import { latest } from '../lib/plan.js';
-import { strainRisk } from '../lib/risk.js';
+import { useStore } from '../lib/personal.jsx';
+import { RED_FLAGS, REGIONS, redFlagLevel } from '../data/checkin.js';
+
+
 import { Icon, Segs, TopBar } from '../components/ui.jsx';
 
 export default function CheckIn({ weekly = false }) {
   const { s, actions } = useStore();
-  const prev = latest(s.checkins);
-  const needSafety = !weekly || !s.redFlags;
-  const steps = weekly ? (needSafety ? ['safety', 'body'] : ['body']) : ['safety', 'body', 'work'];
+  const prev = s.checkins.at(-1);
+  const steps = ['safety', 'body'];
   const [i, setI] = useState(0);
   const [flags, setFlags] = useState(() => ({ ...((s.redFlags && s.redFlags.answers) || {}) }));
   const [flagResult, setFlagResult] = useState(null);
@@ -22,17 +21,21 @@ export default function CheckIn({ weekly = false }) {
     });
     return r;
   });
-  const [work, setWork] = useState(() => ({ ...(s.work || {}) }));
+
   const step = steps[i];
 
   const next = () => (i < steps.length - 1 ? setI(i + 1) : finish());
   const finish = () => {
     actions.saveCheckin({ type: weekly ? 'weekly' : 'full', regions });
-    if (!weekly) actions.saveWork(work);
+
     go('/checkin/done');
   };
 
   const submitFlags = () => {
+    if(redFlagLevel(flags)==='clear'){
+      if((s.discomfortPause||['emergency','soon'].includes(redFlagLevel(s.redFlags?.answers))) &&
+        !window.confirm('Only continue if a clinician has cleared your return to activity or you are correcting an accidental entry. Is that the case?'))return;
+    }
     actions.saveRedFlags(flags);
     const lvl = redFlagLevel(flags);
     if (lvl === 'clear') next();
@@ -50,9 +53,9 @@ export default function CheckIn({ weekly = false }) {
           <span className="alert-ico"><Icon name="alert" size={26} /></span>
           <h2>{emergency ? 'Please get medical help now' : 'See a doctor before you start'}</h2>
           <p>{emergency
-            ? 'One or more of your answers can be a sign of a problem that needs urgent medical care. Call 112 or your local emergency number, or go to the nearest emergency department.'
+            ? 'One or more of your answers can be a sign of a problem that needs urgent medical care. Call 112 in India or your local emergency number, or go to the nearest emergency department.'
             : 'One or more of your answers should be checked by a doctor before you start an exercise plan. Seek prompt medical advice. Your plan is paused until you confirm a doctor has cleared you.'}</p>
-          {emergency && <a className="btn block" href="tel:112" style={{ background: '#fff', color: '#B42318' }}>Call 112</a>}
+          {emergency && <a className="btn block" href="tel:112" style={{ background: '#fff', color: '#B42318' }}>Call 112 in India</a>}
         </section>
         <section className="card mx mt14">
           <b style={{ display: 'block', marginBottom: 6 }}>You answered yes to</b>
@@ -77,17 +80,18 @@ export default function CheckIn({ weekly = false }) {
           <section className="pad mt18">
             <span className="eyebrow">Safety first</span>
             <h2 className="h-section" style={{ marginTop: 6 }}>Do any of these apply to you right now?</h2>
-            <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>These are rare, but they mean you should see a doctor before exercising. Tick any that apply.</p>
+            <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>Tick any that apply. If this is an emergency, call local emergency services now. Do not wait to finish this form.</p>
           </section>
           <section className="card list mx mt12">
             {RED_FLAGS.map((f) => (
               <label key={f.id} className="flag-row">
-                <input type="checkbox" checked={!!flags[f.id]} onChange={() => setFlags({ ...flags, [f.id]: !flags[f.id] })} />
+                <input type="checkbox" checked={!!flags[f.id]} onChange={() => {const nextFlags={ ...flags, [f.id]: !flags[f.id] };setFlags(nextFlags);if(redFlagLevel(nextFlags)!=='clear')actions.saveRedFlags(nextFlags)}} />
                 <span>{f.text}</span>
               </label>
             ))}
           </section>
-          <p className="sub mx mt12" style={{ lineHeight: 1.5 }}>Adapted from the IFOMPT red-flag frameworks. <Link to="/science" style={{ fontWeight: 700 }}>Sources</Link></p>
+          {redFlagLevel(flags)==='emergency'&&<p className="pAlert mx" role="alert">Seek emergency help now. Call 112 in India or your local emergency number.</p>}
+          <p className="sub mx mt12" style={{ lineHeight: 1.5 }}>These examples cannot rule out illness. Seek emergency care for serious symptoms. <Link to="/evidence" style={{ fontWeight: 700 }}>Sources</Link></p>
           <div className="spacer" />
           <div className="dock">
             <button className="btn ink block" onClick={submitFlags}>{Object.values(flags).some(Boolean) ? 'Continue' : 'None of these apply'}</button>
@@ -101,7 +105,7 @@ export default function CheckIn({ weekly = false }) {
             <span className="eyebrow">{weekly ? 'Last 7 days' : 'Where do you feel it?'}</span>
             <h2 className="h-section" style={{ marginTop: 6 }}>{weekly ? 'Any ache, pain, discomfort or numbness this week?' : 'Ache, pain, discomfort or numbness'}</h2>
             <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>
-              {weekly ? 'Tap the areas that bothered you in the last 7 days.' : 'For each area, tap what applies. Based on the Standardised Nordic Questionnaire.'}
+              {weekly ? 'Tap the areas that bothered you in the last 7 days.' : 'Select areas you want to record. This is a personal log, not a diagnostic test.'}
             </p>
           </section>
           <section className="stack mx mt12" style={{ gap: 10 }}>
@@ -130,84 +134,14 @@ export default function CheckIn({ weekly = false }) {
         </>
       )}
 
-      {step === 'work' && (
-        <>
-          <section className="pad mt18">
-            <span className="eyebrow">Your workday</span>
-            <h2 className="h-section" style={{ marginTop: 6 }}>Six quick questions</h2>
-            <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>Your answers set the doses in your plan.</p>
-          </section>
-          <section className="stack mx mt12" style={{ gap: 12 }}>
-            {WORK_QUESTIONS.map((q) => (
-              <div key={q.id} className="card" style={{ padding: 16 }}>
-                <b style={{ display: 'block', fontSize: 15, marginBottom: 10 }}>{q.q}</b>
-                <div className="region-chips">
-                  {q.options.map(([v, l]) => (
-                    <button key={v} className={'chip' + (work[q.id] === v ? ' on' : '')} aria-pressed={work[q.id] === v} onClick={() => setWork({ ...work, [q.id]: v })}>{l}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </section>
-          <div className="spacer" />
-          <div className="dock"><button className="btn ink block" onClick={finish}>Save check-in</button></div>
-        </>
-      )}
     </main>
   );
 }
-
-export function CheckInDone() {
-  const { s } = useStore();
-  const risk = strainRisk(s);
-  const paused = ['emergency', 'soon'].includes(redFlagLevel(s.redFlags && s.redFlags.answers)) && !(s.redFlags && s.redFlags.cleared);
-  return (
-    <main className="screen">
-      <TopBar title="Check-in saved" backTo="/home" />
-      <section className="pad mt18">
-        <span className="eyebrow">+40 XP</span>
-        <h1 className="h-hero" style={{ fontSize: 34 }}>Thanks. Here's your strain picture.</h1>
-      </section>
-      {risk && <RiskCard risk={risk} />}
-      {paused && (
-        <section className="card mx mt14 safety-card soon">
-          <h2 style={{ fontSize: 18 }}>Your plan is paused</h2>
-          <p>Because of your safety answers, please see a doctor first. Once they've cleared you, you can start your plan.</p>
-          <Link to="/plan" className="btn block" style={{ background: '#fff' }}>Go to my plan</Link>
-        </section>
-      )}
-      <div className="mx mt18 stack" style={{ gap: 10 }}>
-        {!(s.aiScans || []).some((x) => !x.subject) && <Link to="/ai-scan" className="btn lime block"><Icon name="scan" size={18} /> Next: AI Posture Scan</Link>}
-        {!s.desk && <Link to="/desk" className="btn block">Next: Desk Audit</Link>}
-        <Link to="/plan" className="btn ink block">See my Move Plan</Link>
-      </div>
-      <div className="spacer" />
-    </main>
-  );
-}
-
-export function RiskCard({ risk, compact = false }) {
-  return (
-    <section className={'card mx mt14 risk-card ' + risk.tone}>
-      <div className="row between">
-        <span className="eyebrow">Strain risk · screening</span>
-        <span className={'band ' + risk.tone}>{risk.level}</span>
-      </div>
-      <div className="risk-meter" aria-label={`Strain risk ${risk.score} out of 100`}>
-        <i style={{ left: `${risk.score}%` }} />
-      </div>
-      <div className="row between sub" style={{ marginTop: 4 }}><span>Low</span><span>Moderate</span><span>High</span></div>
-      {!compact && (
-        <div className="risk-parts">
-          {risk.parts.map((p) => (
-            <div key={p.id} className="risk-part">
-              <span className="grow"><b>{p.label}</b><span className="sub" style={{ display: 'block' }}>{p.detail}</span></span>
-              <span className="risk-bar"><i style={{ width: `${(p.points / p.max) * 100}%` }} /></span>
-            </div>
-          ))}
-        </div>
-      )}
-      {!risk.complete && !compact && <p className="sub" style={{ margin: '10px 0 0' }}>Add the missing parts (scan, check-in, desk audit, work profile) for a full picture.</p>}
-    </section>
-  );
+export function CheckInDone(){
+  return <main className="screen"><TopBar title="Check-in saved" backTo="/home"/>
+    <section className="card mx mt18"><h2>Your notes are in the journal</h2>
+      <p>This record cannot rule out illness or clear you for exercise. Ask a clinician about persistent, new or worsening symptoms.</p>
+      <Link className="btn ink block" to="/journal">Review my journal</Link>
+      <Link className="btn block" to="/home">Back to today</Link>
+    </section></main>
 }
