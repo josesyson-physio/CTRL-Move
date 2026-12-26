@@ -1,7 +1,7 @@
 // Animated exercise demonstration. Used for "AI demo" and "Virtual demo"
 // exercises and for Health Shots until a physio uploads their own video.
 // Motions: chin-tuck, shoulder-roll, twist, arm-raise, side-bend,
-// sit-stand, wrist, breathe. The spine is drawn as the Ctrl+Move key stack.
+// sit-stand, wrist, breathe, extend, walk. The spine is drawn as the Ctrl+Move key stack.
 
 const KEYS = [94, 104, 114, 124, 134];
 
@@ -22,8 +22,8 @@ export default function MotionFigure({ motion = 'breathe', tempo = 'normal', dar
       {motion === 'breathe' && <circle className="mf-pulse" cx="100" cy="112" r="46" fill="none" stroke={body} strokeWidth="2" strokeDasharray="3 7" opacity=".55" />}
 
       <g className="mf-legs" fill={body}>
-        <rect x="80" y="146" width="17" height="80" rx="8.5" />
-        <rect x="103" y="146" width="17" height="80" rx="8.5" />
+        <rect className="mf-leg-l" x="80" y="146" width="17" height="80" rx="8.5" />
+        <rect className="mf-leg-r" x="103" y="146" width="17" height="80" rx="8.5" />
       </g>
 
       <g className="mf-upper">

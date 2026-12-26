@@ -31,3 +31,17 @@ These thresholds are starting points and need a physio's review.
 ```
 
 The player shows it automatically, muted and looping, while the timer runs.
+
+## Detect · monitor · prevent (AI scan, Posture Guard, check-in, plan)
+
+| File | What it controls |
+|---|---|
+| `src/lib/posture.js` → `NORMS` | Every posture threshold (bands, normal ranges, weights) and the note shown to users. Change a band here and the scan, report and plan follow. |
+| `src/lib/posture.js` → `ADVICE` | What each finding means, why it matters, the exercises and the habit tips. |
+| `src/data/checkin.js` | Nordic body regions, the red-flag safety questions (and which ones are emergencies), and the work-profile questions. |
+| `src/data/desk.js` | The 19 Desk Audit checks and the fix shown for each "no". |
+| `src/data/routines.js` → `MOVES` | All exercises, including the plan moves (band raise, wall angels, chest stretch…). `motion` picks the animated guide; add `video` for a physio clip. |
+| `src/lib/plan.js` | How the Move Plan picks focus areas and doses, and how doses step up over 4 weeks. |
+| `src/data/science.js` | Every study the app cites, what it found and how Ctrl+Move uses it (shown on The science page). |
+
+Scans of other people (camp/clinic mode) are saved with a client name and never feed the user's own plan.

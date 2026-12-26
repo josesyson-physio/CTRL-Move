@@ -106,6 +106,14 @@ export default function Profile() {
           {s.role === 'physio' ? 'Switch to member mode' : "I'm a physiotherapist"} <Icon name="next" size={18} width={2} />
         </button>
         {s.role === 'physio' && <Link to="/studio" className="link-row">Physio Studio <Icon name="next" size={18} width={2} /></Link>}
+        <Link to="/progress" className="link-row">My progress <Icon name="next" size={18} width={2} /></Link>
+        <Link to="/ai-scan" className="link-row">AI posture scans <Icon name="next" size={18} width={2} /></Link>
+        <Link to="/report" className="link-row">Latest posture report <Icon name="next" size={18} width={2} /></Link>
+        <Link to="/checkin?weekly=1" className="link-row">Weekly check-in <Icon name="next" size={18} width={2} /></Link>
+        <button className="link-row" onClick={() => actions.setSetting('voice', !(s.settings && s.settings.voice !== false))}>
+          Voice coach during exercises <span className="sub">{s.settings && s.settings.voice === false ? 'Off' : 'On'}</span>
+        </button>
+        <Link to="/science" className="link-row">The science behind Ctrl+Move <Icon name="next" size={18} width={2} /></Link>
         <Link to="/consult?tab=my" className="link-row">My tele-therapy sessions <Icon name="next" size={18} width={2} /></Link>
         <Link to="/chat" className="link-row">My chats with physios <Icon name="next" size={18} width={2} /></Link>
         <button className="link-row" onClick={exportData}>Export my data <Icon name="download" size={18} /></button>
@@ -118,7 +126,7 @@ export default function Profile() {
       {confirm && (
         <Sheet labelledBy="reset-title" onClose={() => setConfirm(false)}>
           <h2 id="reset-title" className="h-section">Reset everything?</h2>
-          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>This clears your scans, pain logs, XP and badges on this device. Export first if you want a copy.</p>
+          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>This clears your scans and posture photos, check-ins, plan, pain logs, XP and badges on this device. Export first if you want a copy.</p>
           <div className="grid2">
             <button className="btn md" onClick={() => setConfirm(false)}>Cancel</button>
             <button className="btn md ink" style={{ background: 'var(--red)', borderColor: 'var(--red)' }} onClick={() => { actions.resetAll(); setConfirm(false); go('/'); }}>Reset</button>

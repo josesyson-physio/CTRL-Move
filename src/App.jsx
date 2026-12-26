@@ -27,6 +27,14 @@ import { ChatInbox, ChatThread } from './screens/Chat.jsx';
 import Book from './screens/Book.jsx';
 import Session from './screens/Session.jsx';
 import Studio, { StudioExercise, StudioGroup, StudioThread } from './screens/Studio.jsx';
+import AiScan, { AiScanResult } from './screens/AiScan.jsx';
+import Guard from './screens/Guard.jsx';
+import CheckIn, { CheckInDone } from './screens/CheckIn.jsx';
+import DeskAudit from './screens/DeskAudit.jsx';
+import Plan from './screens/Plan.jsx';
+import Progress from './screens/Progress.jsx';
+import Report from './screens/Report.jsx';
+import Science from './screens/Science.jsx';
 
 function Screen() {
   const { path, query } = useRoute();
@@ -48,7 +56,17 @@ function Screen() {
   else if (path === '/scan/result') el = <ScanResult />;
   else if (path === '/challenge') el = <Challenge />;
   else if (path === '/relief') el = <Relief />;
-  else if ((p = match('/play/:id', path))) el = <Player key={p.id + (query.get('post') || '')} id={p.id} postId={query.get('post')} />;
+  else if ((p = match('/play/:id', path))) el = <Player key={p.id + (query.get('post') || '') + (query.get('slot') || '')} id={p.id} postId={query.get('post')} slot={query.get('slot')} />;
+  else if (path === '/ai-scan') el = <AiScan />;
+  else if ((p = match('/ai-scan/:id', path))) el = <AiScanResult key={p.id} id={p.id} />;
+  else if (path === '/guard') el = <Guard />;
+  else if (path === '/checkin') el = <CheckIn key={query.get('weekly') || 'full'} weekly={query.get('weekly') === '1'} />;
+  else if (path === '/checkin/done') el = <CheckInDone />;
+  else if (path === '/desk') el = <DeskAudit />;
+  else if (path === '/plan') el = <Plan />;
+  else if (path === '/progress') el = <Progress />;
+  else if (path === '/report') el = <Report key={query.get('id') || ''} id={query.get('id')} />;
+  else if (path === '/science') el = <Science />;
   else if (path === '/feed') el = <Feed />;
   else if (path === '/feed/new') el = <PhysioUpload key={query.get('type') || ''} initialType={query.get('type')} />;
   else if (path === '/shots') el = <Shots start={query.get('i')} />;

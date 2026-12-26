@@ -36,6 +36,10 @@ const PATHS = {
   shield: <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z" />,
   download: <path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />,
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  sound: <><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></>,
+  mute: <><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path d="m16 9.5 5 5M21 9.5l-5 5" /></>,
+  camera: <><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z" /><circle cx="12" cy="13.5" r="3.5" /></>,
+  chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
 };
 
 export function Icon({ name, size = 20, color = 'currentColor', width = 1.8, fill = 'none', className }) {
@@ -89,7 +93,7 @@ export function TopBar({ title, sub, backTo = '/home', close = false, dark = fal
 /* ---------- bottom navigation ---------- */
 const TABS = [
   { id: 'home', to: '/home', label: 'Home', icon: 'home' },
-  { id: 'track', to: '/track', label: 'Track', icon: 'track' },
+  { id: 'track', to: '/plan', label: 'Plan', icon: 'track' },
   { id: 'play', to: '/bingo', label: 'Play', icon: 'play' },
   { id: 'feed', to: '/feed', label: 'Feed', icon: 'feed' },
   { id: 'you', to: '/profile', label: 'You', icon: 'you' },

@@ -3,10 +3,10 @@ import { useStore } from '../lib/store.jsx';
 import { Icon, Wordmark } from '../components/ui.jsx';
 
 export const PILLARS = [
-  { t: 'Detect early', d: 'A 60-second Hardware Scan and a body map turn vague stiffness into a score you can see change, before it becomes an injury.' },
-  { t: 'Move on time', d: 'A work-block timer nudges you to stand at the right moment, with guided resets that fit between meetings.' },
-  { t: 'Guided by real physios', d: 'Every routine and article comes from licensed physiotherapists, and one tap books a consultation when you need more.' },
-  { t: 'Make it a habit', d: 'XP, streaks, Pain Bingo and challenges make prevention something you want to come back to every day.' },
+  { t: 'Detect early', d: 'An AI Posture Scan measures your head, shoulders and hips from one photo, on your phone, against published norms. A body check-in and desk audit complete the picture.' },
+  { t: 'Monitor all day', d: 'Posture Guard watches your posture privately while you work and nudges you before a slump turns into pain. Weekly check-ins show the trend.' },
+  { t: 'Prevent with a plan', d: 'Your Move Plan prescribes the doses trials show work: 2 minutes of strength a day, active breaks and more standing, stepped up each week.' },
+  { t: 'Guided by real physios', d: 'Every routine and insight comes from physiotherapists, with a safety screen first and tele-therapy one tap away. Prevention you want to come back to, with XP, streaks and Pain Bingo.' },
 ];
 
 export default function Mission() {

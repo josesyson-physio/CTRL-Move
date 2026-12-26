@@ -1,7 +1,8 @@
 <p align="center">
-  <img src="docs/screens/home.png" width="230" alt="Ctrl+Move home screen showing a 67% system status score" />
-  <img src="docs/screens/painmap.png" width="230" alt="Ctrl+Move pain map with marked zones" />
-  <img src="docs/screens/bingo.png" width="230" alt="Ctrl+Move Pain Bingo card with a completed line" />
+  <img src="docs/screens/home.png" width="200" alt="Ctrl+Move home screen with the 6-minute baseline: body check-in, AI posture scan and desk audit" />
+  <img src="docs/screens/ai-scan.png" width="200" alt="AI Posture Scan start screen" />
+  <img src="docs/screens/plan.png" width="200" alt="Your Move Plan with today's prescription" />
+  <img src="docs/screens/guard.png" width="200" alt="Posture Guard settings" />
 </p>
 
 <h1 align="center">Ctrl+Move</h1>
@@ -24,11 +25,35 @@ For people who work at desks, that pain rarely arrives all at once. It builds qu
 
 | Healthcare today | With Ctrl+Move |
 |---|---|
-| You notice pain once it is already limiting you | A 60-second **Hardware Scan** scores six body systems and shows strain while it is still small |
+| You notice pain once it is already limiting you | An on-device **AI Posture Scan** measures your posture from one photo, and a **Body Check-in** maps strain while it is still small |
+| Nobody is watching your posture during the workday | **Posture Guard** nudges you live when you start to slump |
+| "Do some exercises" is vague | **Your Move Plan** prescribes trial-proven doses, stepped up every week |
 | Advice is a printed sheet you lose | **Guided routines** from licensed physiotherapists, with a timer, in your pocket |
 | "Take regular breaks" is easy to forget | A **work-block timer** nudges you to move every 45 minutes |
 | Prevention feels like a chore | **XP, streaks, levels, Pain Bingo and Muscle Challenges** make it a daily game |
 | Getting help means searching and calling around | **Match me** suggests the right physio from your own pain logs, and booking is one tap |
+
+## Detect · monitor · prevent
+
+**AI Posture Scan (detect).** The phone or laptop camera finds 33 body landmarks *on the device* (MediaPipe Pose, bundled in `vendor/pose`, so no photo ever leaves the phone). From a side and a front photo it measures:
+
+| Measure | How | Normal | Source |
+|---|---|---|---|
+| Head-forward angle | vertical vs. shoulder→ear line | under 12° | Moon et al., *Diagnostics* 2024 |
+| Craniovertebral angle (physio tool) | C7→tragus vs. horizontal, C7 marked by dragging | 50° or more | *Physiother Theory Pract* 2024; Ludwig, *Anatomia* 2025 |
+| Shoulder–hip alignment | vertical vs. hip→shoulder line | within 5° | plumb-line reference |
+| Knee alignment | knee vs. hip→ankle line | within 5° | plumb-line reference |
+| Head tilt, shoulder level, hip level | line between left/right points vs. horizontal | within 3°, 2°, 2° | Raine & Twomey 1997 |
+
+Every threshold lives in one file (`src/lib/posture.js`, `NORMS`) with its source, so physios can review it. Results come with a 0–100 posture score, the findings in order of importance, the exercises for each, and a printable one-page **Posture Report** (camp/clinic mode keeps scans of other people separate).
+
+**Posture Guard (monitor).** Calibrates your good posture from the webcam, then nudges you (sound, vibration, notification) when your head sinks or comes forward for longer than you choose. Adds break and 20-20-20 eye reminders, counts time away from the desk as a break, and can float as a picture-in-picture buddy over other apps.
+
+**Body Check-in, safety screen and Desk Audit.** Nine Nordic-questionnaire regions (12 months, 7 days, 0–10 severity), a red-flag screen adapted from the IFOMPT frameworks that pauses exercise advice and points to a doctor when needed, a 19-point desk audit adapted from OSHA, and a work profile. Together they give a transparent **strain-risk** estimate.
+
+**Your Move Plan (prevent).** A daily prescription built from your results, using trial doses: 2 minutes of band raises a day (Andersen et al., *Pain* 2011), active micro-breaks (Waongenngarm et al. 2021), 20-20-20 eye breaks, standing time building towards 2 hours (Buckley et al., *BJSM* 2015) and 150 minutes of weekly activity (WHO 2020). Doses step up over 4 weeks. Sessions play with an animated guide, a voice coach and vibration cues. **Progress** charts posture, pain, plan adherence and Posture Guard time.
+
+Every source is listed in the app under **The science** (`src/data/science.js`).
 
 ## What's inside
 
@@ -57,7 +82,9 @@ For people who work at desks, that pain rarely arrives all at once. It builds qu
 ## Built for trust
 
 - **Honest by design.** Ctrl+Move is a wellness and early-warning tool, not a diagnosis, and every screen that touches pain says so.
-- **Private by default.** In v1, all data stays on the user's device (`localStorage`). Export gives the user their own JSON file.
+- **Private by default.** All data stays on the user's device (`localStorage`). Camera frames are analysed on the device and never uploaded or recorded; scan photos are stored as small thumbnails on the device only, and can be deleted. Export gives the user their own JSON file.
+- **Safety first.** A red-flag screen comes before any exercise plan, and the plan pauses until a doctor has cleared the person.
+- **Evidence-based.** Thresholds and doses cite their studies in the app.
 - **Accessible.** Real buttons and links, 44 px touch targets, labelled icons, text contrast checked, and reduced-motion support.
 - **Works offline.** Installable as an app (PWA) on Android and iOS, with offline caching.
 
@@ -69,7 +96,7 @@ npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 ```
 
-The app uses React 19 and esbuild. There is no framework lock-in and no server: `dist/` is plain static files.
+The app uses React 19 and esbuild. There is no framework lock-in and no server: `dist/` is plain static files. The build copies the MediaPipe Pose engine (Apache-2.0, about 24 MB) from `node_modules/@mediapipe/pose` into `dist/vendor/pose`; it only downloads the first time someone opens a scan, and is then cached for offline use. The camera needs HTTPS (GitHub Pages is fine) or localhost.
 
 ## Deploying
 

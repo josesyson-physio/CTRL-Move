@@ -5,8 +5,14 @@ import { useStore, useTicker } from '../lib/store.jsx';
 import { dayKey, greeting, levelProgress, streakOf, systemStatus, weekDays } from '../lib/score.js';
 import { SEED_POSTS } from '../data/feed.js';
 import { AREAS } from '../data/zones.js';
-import { Bolt, Icon, TabBar, Wordmark } from '../components/ui.jsx';
+import { Bolt, Icon, Ring, TabBar, Wordmark } from '../components/ui.jsx';
 import { Cover, hasCover } from '../components/covers.jsx';
+import { buildPlan, dayProgress, latest, selfScans, slotProgress } from '../lib/plan.js';
+import { strainRisk } from '../lib/risk.js';
+import { scoreLabel, scoreTone } from '../lib/posture.js';
+import { playLink } from '../data/routines.js';
+import { TONE_COLOR } from '../components/PoseOverlay.jsx';
+import { allDoneFor } from './Plan.jsx';
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -43,51 +49,25 @@ export default function Home() {
       <section className="pad mt24">
         <div className="eyebrow">{dateLine}{streak ? ` · Day ${streak} streak` : ''}</div>
         <h1 className="h-hero">{greeting()}{s.name ? `, ${s.name}` : ''}</h1>
-        <p className="muted" style={{ margin: '8px 0 0', fontSize: 15 }}>Ready to pick up your recovery program?</p>
+        <p className="muted" style={{ margin: '8px 0 0', fontSize: 15 }}>{s.plan && s.plan.startedAt ? 'Small moves, every day. Here is today.' : 'Let\u2019s find your strain before it finds you.'}</p>
       </section>
 
-      {status ? (
-        <section className="card dark status-card mx mt20">
-          <div className="row between">
-            <span className="eyebrow">System status</span>
-            <span style={{ fontSize: 12, color: 'var(--night-text)' }}>
-              {status.daysSince === 0 ? 'Scanned today' : `Last scan ${status.daysSince} day${status.daysSince === 1 ? '' : 's'} ago`}
-            </span>
-          </div>
-          <div className="row" style={{ alignItems: 'flex-end', gap: 14 }}>
-            <div className="big-num" style={{ fontSize: 76 }}>{status.total}<span style={{ fontSize: 36, color: 'var(--night-text)' }}>%</span></div>
-            <span className={'status-pill ' + status.tone} style={{ marginBottom: 6 }}><span className="dot" />{status.label}</span>
-          </div>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--night-soft)' }}>{status.summary}</p>
-          <div className="sys-bars">
-            {status.areas.map((a) => (
-              <div className="sys-bar" key={a.id}>
-                <span className="v">{a.v}</span>
-                <div className="track"><div className="fill" style={{ height: Math.round(a.v * 0.56), background: a.v < 60 ? 'var(--warm)' : 'var(--lime)' }} /></div>
-                <span className="l">{a.short}</span>
-              </div>
-            ))}
-          </div>
-          <div className="grid2" style={{ gap: 10 }}>
-            <Link to="/scan" className="btn lime md">Run scan <Icon name="arrow" size={18} width={2} /></Link>
-            <Link to="/track" className="btn ghost-dark md">Log pain</Link>
-          </div>
-        </section>
-      ) : (
-        <section className="card dark status-card mx mt20">
-          <span className="eyebrow">System status</span>
-          <div className="row" style={{ alignItems: 'flex-end', gap: 14 }}>
-            <div className="big-num" style={{ fontSize: 76, color: 'var(--night-3)' }}>--<span style={{ fontSize: 36 }}>%</span></div>
-          </div>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--night-soft)' }}>
-            Run your first 60-second Hardware Scan. We'll score your {AREAS.length} body systems and spot early strain before it turns into pain.
-          </p>
-          <div className="grid2" style={{ gap: 10 }}>
-            <Link to="/scan" className="btn lime md">Start scan <Icon name="arrow" size={18} width={2} /></Link>
-            <Link to="/track" className="btn ghost-dark md">Log pain</Link>
-          </div>
-        </section>
-      )}
+      <BodyToday s={s} />
+
+      <section className="grid2 mx mt14">
+        <Link to="/ai-scan" className="card feature-tile scan">
+          <span className="ft-ico"><Icon name="camera" size={22} /></span>
+          <b>AI Posture Scan</b>
+          <span>Camera measures your head, shoulders and hips in 1 minute</span>
+          <span className="ft-tag">Detect</span>
+        </Link>
+        <Link to="/guard" className="card feature-tile guard">
+          <span className="ft-ico"><Icon name="shield" size={22} /></span>
+          <b>Posture Guard</b>
+          <span>Live nudges when you slump at your desk</span>
+          <span className="ft-tag">Monitor</span>
+        </Link>
+      </section>
 
       <section className="grid3 mx mt14">
         <div className="card stat">
@@ -147,6 +127,35 @@ export default function Home() {
         {s.sit.start && <button className="btn text" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={actions.stopSit}>Stop work block</button>}
       </section>
 
+      {status && (
+        <section className="card dark status-card mx mt14">
+          <div className="row between">
+            <span className="eyebrow">Hardware Scan · self-check</span>
+            <span style={{ fontSize: 12, color: 'var(--night-text)' }}>
+              {status.daysSince === 0 ? 'Today' : `${status.daysSince} day${status.daysSince === 1 ? '' : 's'} ago`}
+            </span>
+          </div>
+          <div className="row" style={{ alignItems: 'flex-end', gap: 14 }}>
+            <div className="big-num" style={{ fontSize: 56 }}>{status.total}<span style={{ fontSize: 28, color: 'var(--night-text)' }}>%</span></div>
+            <span className={'status-pill ' + status.tone} style={{ marginBottom: 6 }}><span className="dot" />{status.label}</span>
+          </div>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--night-soft)' }}>{status.summary}</p>
+          <div className="sys-bars">
+            {status.areas.map((a) => (
+              <div className="sys-bar" key={a.id}>
+                <span className="v">{a.v}</span>
+                <div className="track"><div className="fill" style={{ height: Math.round(a.v * 0.56), background: a.v < 60 ? 'var(--warm)' : 'var(--lime)' }} /></div>
+                <span className="l">{a.short}</span>
+              </div>
+            ))}
+          </div>
+          <div className="grid2" style={{ gap: 10 }}>
+            <Link to="/scan" className="btn lime md">Self-check <Icon name="arrow" size={18} width={2} /></Link>
+            <Link to="/track" className="btn ghost-dark md">Log pain</Link>
+          </div>
+        </section>
+      )}
+
       <Link to="/track" className="card mx mt14 row between" style={{ padding: 20 }}>
         <div className="stack" style={{ gap: 6, maxWidth: 190 }}>
           <span className="eyebrow">Pain area</span>
@@ -179,7 +188,7 @@ export default function Home() {
         <span className="grow">
           <span className="eyebrow" style={{ color: 'var(--lime)', display: 'block' }}>Posture Lab</span>
           <span style={{ display: 'block', fontFamily: 'var(--f-display)', fontSize: 20, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.15, marginTop: 4 }}>Set up your desk for a healthy spine</span>
-          <span style={{ display: 'block', fontSize: 13, color: 'var(--night-text)', marginTop: 6 }}>{Object.values(s.posture || {}).filter(Boolean).length}/6 checkpoints done</span>
+          <span style={{ display: 'block', fontSize: 13, color: 'var(--night-text)', marginTop: 6 }}>{Object.values(s.posture || {}).filter(Boolean).length}/6 checkpoints{s.desk ? ' · desk audit done' : ' · desk audit'}</span>
         </span>
         <Icon name="next" width={2} color="#FFFFFF" />
       </Link>
@@ -190,7 +199,7 @@ export default function Home() {
       </div>
       <section className="grid2 mx">
         <Tool to="/bingo" icon="play" title="Pain Bingo" sub="Gamified symptom tracker" meta="5×5 · 12 lines" />
-        <Tool to="/scan" icon="scan" title="Hardware Scan" sub={'Know your body in 60\u00a0s'} meta="6 levels" />
+        <Tool to="/scan" icon="scan" title="Hardware Scan" sub={'Self-check in 60\u00a0s'} meta="6 levels" />
         <Tool to="/challenge" icon="dumbbell" title="Muscle Challenge" sub="Can your muscles beat it?" meta="8 challenges" />
         <Tool to="/relief" icon="playCircle" title="Quick Relief" sub="Guided physio routines" meta="8 routines" />
       </section>
@@ -243,7 +252,7 @@ export default function Home() {
       </section>
 
       <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '24px 32px 20px', lineHeight: 1.5 }}>
-        Ctrl+Move supports self-checks and early warnings. It does not diagnose. See a clinician for severe or worsening pain.
+        Ctrl+Move supports self-checks and early warnings. It does not diagnose. See a clinician for severe or worsening pain. <Link to="/science" style={{ fontWeight: 700 }}>The science</Link>
       </p>
       <TabBar active="home" />
     </main>
@@ -260,5 +269,87 @@ function Tool({ to, icon, title, sub, meta }) {
         <span className="m">{meta}</span>
       </span>
     </Link>
+  );
+}
+
+// Top of Home: the 6-minute baseline for new users, then the daily picture.
+function BodyToday({ s }) {
+  const { actions } = useStore();
+  const plan = buildPlan(s);
+  const prog = dayProgress(plan, s);
+  const scan = latest(selfScans(s));
+  const risk = strainRisk(s);
+  const steps = [
+    { id: 'checkin', done: (s.checkins || []).length > 0, title: 'Body Check-in', sub: 'Safety first, then where you feel strain', to: '/checkin', mins: '2 min' },
+    { id: 'scan', done: !!scan, title: 'AI Posture Scan', sub: 'The camera measures your posture', to: '/ai-scan', mins: '1 min' },
+    { id: 'desk', done: !!s.desk, title: 'Desk Audit', sub: '19 quick checks of your setup', to: '/desk', mins: '3 min' },
+  ];
+  const doneN = steps.filter((x) => x.done).length;
+  const started = s.plan && s.plan.startedAt;
+  const today = ((s.plan && s.plan.done) || {})[dayKey()] || {};
+
+  if (!started && doneN < 3) {
+    const nextStep = steps.find((x) => !x.done);
+    return (
+      <section className="card dark mx mt20 baseline">
+        <div className="row between">
+          <span className="eyebrow" style={{ color: 'var(--lime)' }}>Start here · 6 minutes</span>
+          <span className="eyebrow" style={{ color: 'var(--night-text)' }}>{doneN}/3</span>
+        </div>
+        <h2 className="baseline-title">Find your strain before it finds you</h2>
+        <div className="baseline-steps">
+          {steps.map((x, i) => (
+            <Link key={x.id} to={x.to} className={'baseline-step' + (x.done ? ' done' : '') + (x === nextStep ? ' next' : '')}>
+              <span className="bs-n">{x.done ? <Icon name="check" size={15} width={3} /> : i + 1}</span>
+              <span className="grow"><b>{x.title}</b><span>{x.sub}</span></span>
+              <span className="bs-m">{x.done ? 'Done' : x.mins}</span>
+            </Link>
+          ))}
+        </div>
+        <Link to={nextStep.to} className="btn lime md block">{doneN ? `Next: ${nextStep.title}` : 'Start my baseline'} <Icon name="arrow" size={18} width={2} /></Link>
+        {doneN > 0 && <button className="btn text" style={{ color: 'var(--night-soft)' }} onClick={() => { actions.startPlan(); go('/plan'); }}>Skip and start my plan now</button>}
+      </section>
+    );
+  }
+
+  const top = plan.paused ? [] : plan.slots.slice(0, 3);
+  return (
+    <>
+      <section className="card dark mx mt20 body-today">
+        <div className="bt-score">
+          <Ring size={104} stroke={9} pct={scan && scan.score != null ? scan.score : 0} color={TONE_COLOR[scoreTone(scan ? scan.score : null)]}>
+            <span style={{ fontFamily: 'var(--f-display)', fontSize: 32, fontWeight: 800 }}>{scan && scan.score != null ? scan.score : '–'}</span>
+          </Ring>
+          <span className="bt-cap">Posture</span>
+        </div>
+        <div className="grow stack" style={{ gap: 6 }}>
+          <span className="eyebrow" style={{ color: 'var(--lime)' }}>Your body today</span>
+          <b style={{ fontSize: 18, lineHeight: 1.2 }}>{scan ? scoreLabel(scan.score) : 'Scan to get your posture score'}</b>
+          {risk && <span className={'band ' + risk.tone} style={{ alignSelf: 'flex-start' }}>Strain risk: {risk.level}</span>}
+          <div className="bt-bar" aria-label={`Today's plan ${Math.round(prog.pct * 100)}% done`}><i style={{ width: `${prog.pct * 100}%` }} /></div>
+          <span style={{ fontSize: 12, color: 'var(--night-text)' }}>{plan.paused ? 'Plan paused for safety' : `Today's plan ${Math.round(prog.pct * 100)}% done`}</span>
+        </div>
+      </section>
+      {top.length > 0 && (
+        <section className="card mx mt12 today-list">
+          <div className="row between" style={{ marginBottom: 4 }}>
+            <b style={{ fontFamily: 'var(--f-display)', fontSize: 17 }}>Today's prescription</b>
+            <Link to="/plan" style={{ fontSize: 13, fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>Full plan</Link>
+          </div>
+          {top.map((slot) => {
+            const p = slotProgress(slot, today);
+            return (
+              <div key={slot.id} className="today-row">
+                <span className={'slot-n sm' + (p.complete ? ' done' : '')}>{p.complete ? <Icon name="check" size={13} width={3} /> : ''}</span>
+                <span className="grow"><b>{slot.title}</b><span className="sub" style={{ display: 'block' }}>{slot.kind === 'count' ? `${p.value}/${slot.target} today` : slot.kind === 'minutes' ? `${p.value}/${slot.target} min` : slot.when}</span></span>
+                {slot.kind === 'minutes'
+                  ? <button className="btn sm" onClick={() => actions.planTick(slot.id, slot.step, slot.xp, slot.target, allDoneFor(plan))}>+{slot.step}</button>
+                  : <Link to={playLink(slot.moves, slot.title, slot.id)} className={'btn sm ' + (p.complete ? '' : 'ink')}>{p.complete ? 'Again' : 'Start'}</Link>}
+              </div>
+            );
+          })}
+        </section>
+      )}
+    </>
   );
 }

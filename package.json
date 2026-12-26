@@ -9,6 +9,7 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "@mediapipe/pose": "0.5.1675469404",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

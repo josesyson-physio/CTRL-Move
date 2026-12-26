@@ -11,6 +11,20 @@ rmSync(outdir, { recursive: true, force: true });
 mkdirSync(`${outdir}/assets`, { recursive: true });
 cpSync('public', outdir, { recursive: true });
 
+// On-device posture engine (MediaPipe Pose, Apache-2.0). Served from our own
+// origin so scans work offline and no image ever leaves the device. The heavy
+// model is left out: lite runs Posture Guard, full runs the photo scan.
+const POSE_SRC = 'node_modules/@mediapipe/pose';
+const POSE_FILES = [
+  'pose.js', 'pose_web.binarypb', 'pose_solution_packed_assets_loader.js', 'pose_solution_packed_assets.data',
+  'pose_solution_simd_wasm_bin.js', 'pose_solution_simd_wasm_bin.wasm', 'pose_solution_simd_wasm_bin.data',
+  'pose_solution_wasm_bin.js', 'pose_solution_wasm_bin.wasm',
+  'pose_landmark_lite.tflite', 'pose_landmark_full.tflite',
+];
+mkdirSync(`${outdir}/vendor/pose`, { recursive: true });
+for (const f of POSE_FILES) cpSync(`${POSE_SRC}/${f}`, `${outdir}/vendor/pose/${f}`);
+cpSync(`${POSE_SRC}/README.md`, `${outdir}/vendor/pose/README.md`);
+
 // Stamp the service worker cache name so each deploy refreshes offline files.
 const swPath = `${outdir}/sw.js`;
 writeFileSync(swPath, readFileSync(swPath, 'utf8').replace('__BUILD__', String(Date.now())));

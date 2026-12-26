@@ -32,14 +32,38 @@ export const DEFAULT_STATE = () => ({
   inbox: {}, // physio mode: replies to member threads
   library: [], // physio mode: own exercise library
   groups: [], // physio mode: group sessions hosted
+  // Detect · monitor · prevent
+  aiScans: [], // AI Posture Scans: metrics, score and small photos (on this device only)
+  checkins: [], // Body Check-ins (Nordic-style)
+  redFlags: null, // safety screen { at, answers, cleared }
+  work: {}, // work profile
+  desk: null, // desk audit { at, answers }
+  plan: { startedAt: null, done: {}, activity: {}, bonus: {} },
+  guard: [], // Posture Guard sessions
+  settings: { voice: true, haptics: true, guardSens: 'balanced', guardHold: 20, guardSound: true },
 });
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...DEFAULT_STATE(), ...JSON.parse(raw) };
+    if (raw) {
+      const d = DEFAULT_STATE();
+      const saved = JSON.parse(raw);
+      return { ...d, ...saved, plan: { ...d.plan, ...(saved.plan || {}) }, settings: { ...d.settings, ...(saved.settings || {}) } };
+    }
   } catch (e) { /* storage blocked: keep in memory */ }
   return DEFAULT_STATE();
+}
+
+// Photos make scans heavy; keep pictures for the 8 most recent only.
+function trimScans(list) {
+  const keep = 8;
+  return list.map((x, i) => {
+    if (i >= list.length - keep || !x.views) return x;
+    const views = {};
+    Object.entries(x.views).forEach(([k, v]) => { views[k] = { ...v, thumb: null }; });
+    return { ...x, views };
+  });
 }
 
 export const BADGES = [
@@ -51,6 +75,12 @@ export const BADGES = [
   { id: 'muscle', mark: 'C8', name: 'Challenger', ok: (s) => s.challenges.length >= 1 },
   { id: 'flow7', mark: '7D', name: 'Week warrior', ok: (s) => streakOf(s.activeDays) >= 7 },
   { id: 'lvl5', mark: 'L5', name: 'Level 5', ok: (s) => levelOf(s.xp) >= 5 },
+  { id: 'ai', mark: 'AI', name: 'AI scanned', ok: (s) => (s.aiScans || []).length >= 1 },
+  { id: 'safe', mark: 'OK', name: 'Body check-in', ok: (s) => (s.checkins || []).length >= 1 },
+  { id: 'desk', mark: 'D1', name: 'Desk audited', ok: (s) => !!s.desk },
+  { id: 'guard30', mark: 'G30', name: 'Guarded 30 min', ok: (s) => (s.guard || []).reduce((a, g) => a + g.mins, 0) >= 30 },
+  { id: 'plan5', mark: 'P5', name: 'Plan 5 days', ok: (s) => Object.values((s.plan && s.plan.bonus) || {}).length >= 5 },
+  { id: 'better', mark: '+', name: 'Posture improved', ok: (s) => { const m = (s.aiScans || []).filter((x) => !x.subject); return m.length >= 2 && m[m.length - 1].score > m[0].score; } },
 ];
 
 const StoreCtx = createContext(null);
@@ -167,6 +197,47 @@ export function StoreProvider({ children }) {
     removeExercise: (id) => update((s) => ({ ...s, library: (s.library || []).filter((x) => x.id !== id) }), { active: false }),
     addGroup: (g) => update((s) => ({ ...s, groups: [{ ...g, id: 'mg-' + Date.now(), physio: 'me', taken: 0 }, ...(s.groups || [])] }), { active: false }),
     publish: (post) => update((s) => ({ ...s, myPosts: [{ ...post, id: 'mine-' + Date.now(), at: Date.now(), likes: 0, comments: 0, pending: true }, ...s.myPosts] })),
+
+    // AI Posture Scan
+    saveAiScan: (rec) => update((s) => {
+      const first = !(s.aiScans || []).length;
+      // Camp scans of other people earn a little XP for the physio, not the full scan reward.
+      const list = trimScans([...(s.aiScans || []), { id: 'ai-' + Date.now(), ...rec, at: Date.now(), date: dayKey() }]);
+      return { ...s, xp: s.xp + (rec.subject ? 10 : first ? 100 : 60), aiScans: list };
+    }),
+    updateAiScan: (id, patch) => update((s) => ({ ...s, aiScans: (s.aiScans || []).map((x) => (x.id === id ? { ...x, ...patch } : x)) }), { active: false }),
+    deleteAiScan: (id) => update((s) => ({ ...s, aiScans: (s.aiScans || []).filter((x) => x.id !== id) }), { active: false }),
+
+    // Body Check-in, safety screen, work profile, desk audit
+    saveCheckin: (rec) => update((s) => ({ ...s, xp: s.xp + 40, checkins: [...(s.checkins || []), { ...rec, at: Date.now(), date: dayKey() }] })),
+    saveRedFlags: (answers) => update((s) => ({ ...s, redFlags: { at: Date.now(), answers, cleared: false } }), { active: false }),
+    clearRedFlags: () => update((s) => ({ ...s, redFlags: s.redFlags ? { ...s.redFlags, cleared: Date.now() } : s.redFlags }), { active: false }),
+    saveWork: (work) => update((s) => ({ ...s, work: { ...(s.work || {}), ...work } }), { active: false }),
+    saveDesk: (answers) => update((s) => ({ ...s, xp: s.xp + (s.desk ? 10 : 30), desk: { at: Date.now(), answers } })),
+
+    // Your Move Plan
+    startPlan: () => update((s) => ({ ...s, plan: { ...s.plan, startedAt: s.plan.startedAt || Date.now() } })),
+    restartPlan: () => update((s) => ({ ...s, plan: { ...s.plan, startedAt: Date.now() } }), { active: false }),
+    planTick: (slotId, n = 1, xpEach = 5, target = null, allDone = null) => update((s) => {
+      const k = dayKey();
+      const today = { ...((s.plan.done || {})[k] || {}) };
+      const before = today[slotId] || 0;
+      today[slotId] = Math.max(0, before + n);
+      let xp = s.xp;
+      if (n > 0 && (target == null || before < target)) xp += xpEach;
+      const plan = { ...s.plan, startedAt: s.plan.startedAt || Date.now(), done: { ...(s.plan.done || {}), [k]: today } };
+      if (allDone && allDone(today) && !(s.plan.bonus || {})[k]) {
+        plan.bonus = { ...(s.plan.bonus || {}), [k]: true };
+        xp += 30;
+        setTimeout(() => toast('Full plan day · +30 XP bonus'), 0);
+      }
+      return { ...s, xp, plan };
+    }),
+    addActivity: (wk, mins) => update((s) => ({ ...s, plan: { ...s.plan, activity: { ...(s.plan.activity || {}), [wk]: Math.max(0, ((s.plan.activity || {})[wk] || 0) + mins) } } })),
+
+    // Posture Guard
+    saveGuard: (g) => update((s) => ({ ...s, xp: s.xp + Math.min(30, Math.floor((g.uprightMins || 0) / 5)), guard: [...(s.guard || []).slice(-59), { ...g, at: Date.now(), date: dayKey() }] })),
+    setSetting: (k, v) => update((s) => ({ ...s, settings: { ...(s.settings || {}), [k]: v } }), { active: false }),
 
     exportData: () => JSON.stringify(state, null, 2),
     resetAll: () => setState(DEFAULT_STATE()),
