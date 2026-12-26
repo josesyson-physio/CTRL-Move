@@ -120,7 +120,7 @@ export function buildPlan(s, now = Date.now()) {
   const seed = Math.floor(now / DAY);
 
   const due = [];
-  if (!s.redFlags) due.push({ id: 'safety', title: 'Safety check', sub: '9 quick questions before you start', to: '/checkin' });
+  if (!s.redFlags) due.push({ id: 'safety', title: 'Safety check', sub: 'Review warning signs before you start', to: '/checkin' });
   if (!scan) due.push({ id: 'scan', title: 'AI Posture Scan', sub: 'Measure your posture with the camera', to: '/ai-scan' });
   else if (now - scan.at > 14 * DAY) due.push({ id: 'scan', title: 'Rescan your posture', sub: 'Every 2 weeks shows your progress', to: '/ai-scan' });
   if (!chk) due.push({ id: 'checkin', title: 'Body Check-in', sub: 'Where you feel strain, 2 minutes', to: '/checkin' });

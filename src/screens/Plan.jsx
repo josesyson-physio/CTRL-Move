@@ -34,7 +34,7 @@ export default function Plan() {
         <section className="card mx mt18 safety-card soon">
           <span className="alert-ico"><Icon name="shield" size={24} /></span>
           <h2>Plan paused for your safety</h2>
-          <p>Your safety answers mean a doctor should check you before you exercise. When you've been cleared, tap below to start.</p>
+          <p>{plan.flag==='emergency'?'Seek emergency care now. Call your local emergency number or go to the nearest emergency department.':'See a doctor before you exercise. Return here after you have been cleared.'}</p>
           <div className="stack" style={{ gap: 8 }}>
             <button className="btn block" style={{ background: '#fff' }} onClick={() => { actions.clearRedFlags(); toast('Plan unlocked'); }}>A doctor has cleared me</button>
             <Link to="/checkin" className="btn text block">Redo the safety check</Link>

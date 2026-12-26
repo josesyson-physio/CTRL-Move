@@ -4,7 +4,8 @@ import { StoreProvider, useStore } from './lib/store.jsx';
 import { Toasts } from './components/ui.jsx';
 import { Workbench } from './components/Workbench.jsx';
 import './workspace.css';
-import Splash from './screens/Splash.jsx';
+import './pocket.css';
+import { buildPlan } from './lib/plan.js';
 import Home from './screens/Home.jsx';
 import PainMap from './screens/PainMap.jsx';
 import Bingo from './screens/Bingo.jsx';
@@ -44,10 +45,16 @@ function Screen() {
 
   useEffect(() => { if (device.current) device.current.scrollTop = 0; }, [path]);
 
+  useEffect(()=>{
+    document.documentElement.classList.toggle('still',!!s.settings.still);
+    document.documentElement.classList.toggle('largeGuide',!!s.settings.large);
+  },[s.settings.still,s.settings.large]);
   let el;
   let p;
   if (path === '/mission') el = <Mission />;
-  else if (!s.onboarded || path === '/') el = s.onboarded ? <Home /> : <Splash />;
+  else if (['/move','/journal','/workplace','/evidence'].includes(path)) el = <Home key={path} page={path.slice(1)}/>;
+  else if (path === '/') el = <Home/>;
+  else if ((path.startsWith('/play/') || path==='/relief' || path==='/challenge') && buildPlan(s).paused) el = <Plan/>;
   else if (path === '/home') el = <Home />;
   else if (path === '/track') el = <PainMap />;
   else if (path === '/posture') el = <Posture />;
@@ -93,22 +100,22 @@ function Screen() {
 function SitWatcher() {
   const { s, actions, toast } = useStore();
   useEffect(() => {
-    if (!s.sit.start || s.sit.notified) return undefined;
+    if (!s.sit.start || s.sit.notified || buildPlan(s).paused) return undefined;
     const check = () => {
       if (Date.now() - s.sit.start < s.sit.goal * 60000) return;
       actions.markSitNotified();
-      toast('Time to move. Your 80-second desk reset is ready.');
+      toast('Time for a break. Choose a pause that suits you.');
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification('Time to move', { body: 'Your desk reset is ready in Ctrl+Move.', icon: './icon.svg' });
         }
       } catch (e) { /* some browsers only allow notifications from a service worker */ }
-      if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+      if (s.settings.haptics && navigator.vibrate) navigator.vibrate([120, 80, 120]);
     };
     check();
     const t = setInterval(check, 10000);
     return () => clearInterval(t);
-  }, [s.sit.start, s.sit.notified, s.sit.goal]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.sit.start, s.sit.notified, s.sit.goal, s.redFlags, s.settings.haptics]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 

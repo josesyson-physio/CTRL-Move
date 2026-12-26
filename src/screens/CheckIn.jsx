@@ -51,7 +51,7 @@ export default function CheckIn({ weekly = false }) {
           <h2>{emergency ? 'Please get medical help now' : 'See a doctor before you start'}</h2>
           <p>{emergency
             ? 'One or more of your answers can be a sign of a problem that needs urgent medical care. Call 112 or your local emergency number, or go to the nearest emergency department.'
-            : 'One or more of your answers should be checked by a doctor before you start an exercise plan. These signs are usually not serious, but they need ruling out. Your plan is paused until you confirm a doctor has cleared you.'}</p>
+            : 'One or more of your answers should be checked by a doctor before you start an exercise plan. Seek prompt medical advice. Your plan is paused until you confirm a doctor has cleared you.'}</p>
           {emergency && <a className="btn block" href="tel:112" style={{ background: '#fff', color: '#B42318' }}>Call 112</a>}
         </section>
         <section className="card mx mt14">
@@ -59,7 +59,7 @@ export default function CheckIn({ weekly = false }) {
           <ul className="tips" style={{ marginTop: 0 }}>{RED_FLAGS.filter((f) => flags[f.id]).map((f) => <li key={f.id}>{f.text}</li>)}</ul>
         </section>
         <div className="mx mt18 stack" style={{ gap: 10 }}>
-          <Link to="/consult" className="btn ink block">Talk to a physiotherapist</Link>
+          <Link to="/home" className="btn ink block">Back to today</Link>
           {!emergency && <button className="btn block" onClick={() => { setFlagResult(null); next(); }}>Continue the check-in (plan stays paused)</button>}
           <button className="btn text" onClick={() => setFlagResult(null)}>I answered by mistake</button>
         </div>

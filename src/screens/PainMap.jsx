@@ -85,7 +85,7 @@ export default function PainMap() {
 
       <div className="spacer" />
       <div className="dock">
-        <button className="btn ink block" onClick={submit}>Submit assessment <span className="xp-tag">+10 XP</span></button>
+        <button className="btn ink block" onClick={submit}>Save pain log</button>
       </div>
 
       {alertAt && (
@@ -98,7 +98,7 @@ export default function PainMap() {
             </div>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 15, lineHeight: 1.55 }}>
-            This level of pain needs a professional look. We recommend booking a physiotherapy consultation soon, rather than pushing through exercises.
+            Pause exercise and seek prompt medical advice. For chest pain, serious breathing difficulty or new loss of bladder or bowel control, get emergency help now.
           </p>
           <div className="flags">
             <b style={{ fontSize: 14 }}>Get urgent medical care if you also have</b>
@@ -110,8 +110,7 @@ export default function PainMap() {
             </ul>
           </div>
           <div className="stack">
-            <Link to="/consult?match=1" className="btn ink block"><Icon name="search" size={18} width={2} /> Find a physiotherapist</Link>
-            <Link to="/relief" className="btn block md">Gentle relief, only if pain allows</Link>
+            <Link to="/checkin" className="btn ink block">Review warning signs</Link>
             <button className="btn text" onClick={() => setAlertAt(null)}>Edit my answers</button>
           </div>
         </Sheet>

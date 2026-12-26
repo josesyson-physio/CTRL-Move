@@ -19,6 +19,7 @@ export default function Player({ id, postId, slot }) {
   const [i, setI] = useState(0);
   const [left, setLeft] = useState(moves[0].sec);
   const [running, setRunning] = useState(false);
+  const skipped = useRef(false);
   const [done, setDone] = useState(false);
   const m = moves[i];
 
@@ -58,6 +59,10 @@ export default function Player({ id, postId, slot }) {
 
   useEffect(() => {
     if (!done) return;
+    if(skipped.current){
+      toast('Session ended with skipped moves. No completion recorded.');
+      return;
+    }
     actions.completeRoutine(routine.id, postId);
     if (slot) {
       const plan = buildPlan(s);
@@ -80,13 +85,22 @@ export default function Player({ id, postId, slot }) {
     );
   }
 
+  if (done && skipped.current) {
+    return <main className="screen dark">
+      <TopBar title="Session ended" close dark backTo="/home"/>
+      <section className="mx stack mt24"><h1>Take it at your pace.</h1>
+        <p>You skipped a move, so this session is not marked complete.</p>
+        <Link className="btn block lime" to="/home">Back to today</Link>
+      </section>
+    </main>;
+  }
   if (done) {
     return (
       <main className="screen dark">
         <TopBar title={routine.name} close dark backTo={slot ? '/plan' : '/home'} />
         <section className="mx stack" style={{ marginTop: 48, gap: 12 }}>
           <span className="eyebrow" style={{ color: 'var(--lime)' }}>Routine complete</span>
-          <h1 style={{ margin: 0, fontFamily: 'var(--f-display)', fontSize: 44, fontWeight: 800, letterSpacing: '-.04em', lineHeight: 1 }}>Nice reset. Your body noticed.</h1>
+          <h1 style={{ margin: 0, fontFamily: 'var(--f-display)', fontSize: 44, fontWeight: 800, letterSpacing: '-.04em', lineHeight: 1 }}>How do you feel?</h1>
           <p style={{ margin: 0, fontSize: 15, color: 'var(--night-soft)', lineHeight: 1.5 }}>Log how you feel now so we can see what is working for you.</p>
         </section>
         <div className="stack mx" style={{ marginTop: 'auto', paddingBottom: 28 }}>
@@ -141,7 +155,7 @@ export default function Player({ id, postId, slot }) {
               ? <svg width="26" height="26" viewBox="0 0 24 24" fill="#0B1B2B" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
               : <PlayGlyph size={26} color="#0B1B2B" />}
           </button>
-          <button className="ctl" onClick={() => (i < moves.length - 1 ? jump(i + 1) : (setRunning(false), setDone(true)))} aria-label="Next move"><Icon name="skip" width={2} /></button>
+          <button className="ctl" onClick={() => { skipped.current=true; hush(); if(i<moves.length-1)jump(i+1);else{setRunning(false);setDone(true)} }} aria-label="Skip move"><Icon name="skip" width={2} /></button>
         </div>
         <div style={{ fontSize: 13, color: 'var(--night-text)' }}>
           {i < moves.length - 1 ? `Up next: ${moves[i + 1].name}` : 'Last move. Finish strong.'}

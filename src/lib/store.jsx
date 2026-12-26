@@ -87,11 +87,12 @@ const StoreCtx = createContext(null);
 
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
+  const [storageError, setStorageError] = useState(false);
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); setStorageError(false); } catch (e) { setStorageError(true); }
   }, [state]);
 
   const toast = useCallback((text) => {
@@ -155,6 +156,14 @@ export function StoreProvider({ children }) {
       return { ...s, xp, tried, routinesDone: s.routinesDone + 1, moves: { ...s.moves, [k]: (s.moves[k] || 0) + 1 }, sit: { ...s.sit, start: s.sit.start ? Date.now() : null, notified: false } };
     }),
 
+    logPocket: (entry) => update((s) => ({
+      ...s, pocket: [...(s.pocket || []), entry].slice(-365),
+      sit: {...s.sit, start: s.sit.start ? entry.at : null, notified: false}
+    })),
+    ratePocket: (at,after) => update((s) => ({...s,
+      pocket: (s.pocket || []).map(entry=>entry.at===at?{...entry,after}:entry)
+    }), {active:false}),
+    snooze: () => update((s) => ({...s, sit:{...s.sit,start:Date.now()-(s.sit.goal-5)*60000,notified:false}}), {active:false}),
     saveBreakMix: (moves) => update((s) => ({ ...s, breakMix: moves }), { active: false }),
     setSitGoal: (goal) => update((s) => s.sit.start ? s : ({ ...s, sit: { ...s.sit, goal } }), { active: false }),
     startSit: () => update((s) => ({ ...s, sit: { ...s.sit, start: Date.now(), notified: false } }), { active: false }),
@@ -246,7 +255,7 @@ export function StoreProvider({ children }) {
   }), [update, state]);
 
   const value = useMemo(() => ({ s: state, actions, toast, toasts }), [state, actions, toast, toasts]);
-  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+  return <StoreCtx.Provider value={value}>{storageError && <div className="pAlert" role="alert">Browser storage unavailable. Changes may be lost when you close this page.</div>}{children}</StoreCtx.Provider>;
 }
 
 export const useStore = () => useContext(StoreCtx);

@@ -92,11 +92,11 @@ export function TopBar({ title, sub, backTo = '/home', close = false, dark = fal
 
 /* ---------- bottom navigation ---------- */
 const TABS = [
-  { id: 'home', to: '/home', label: 'Home', icon: 'home' },
-  { id: 'track', to: '/plan', label: 'Plan', icon: 'track' },
-  { id: 'play', to: '/bingo', label: 'Play', icon: 'play' },
-  { id: 'feed', to: '/feed', label: 'Feed', icon: 'feed' },
-  { id: 'you', to: '/profile', label: 'You', icon: 'you' },
+  { id:'home', to:'/home', label:'Today', icon:'home' },
+  { id:'move', to:'/move', label:'Move', icon:'playCircle' },
+  { id:'workplace', to:'/workplace', label:'Desk', icon:'scan' },
+  { id:'journal', to:'/journal', label:'Journal', icon:'pulse' },
+  { id:'you', to:'/profile', label:'You', icon:'you' },
 ];
 
 export function TabBar({ active }) {

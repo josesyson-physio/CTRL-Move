@@ -1,331 +1,254 @@
+import {useEffect,useState,useRef} from 'react';
+import {FocusClock} from '../components/FocusClock.jsx';
+import {useStore} from '../lib/store.jsx';
+import {dayKey} from '../lib/score.js';
+import {buildPlan} from '../lib/plan.js';
+import {Link} from '../lib/router.jsx';
+import {breaks,lengthLabel,time,evidence} from '../lib/pocket.js';
+import {Icon,TabBar,Wordmark} from '../components/ui.jsx';
+import Valley from '../components/Valley.jsx';
 import BreakBuilder from '../components/BreakBuilder.jsx';
-import { useState } from 'react';
-import { Finder, BreakClock } from '../components/Workbench.jsx';
-import ShotCard from '../components/ShotCard.jsx';
-import { allShots } from '../lib/people.js';
-import { Link, go } from '../lib/router.jsx';
-import { useStore } from '../lib/store.jsx';
-import { dayKey, greeting, levelProgress, streakOf, systemStatus, weekDays } from '../lib/score.js';
-import { SEED_POSTS } from '../data/feed.js';
-import { AREAS } from '../data/zones.js';
-import { Bolt, Icon, Ring, TabBar, Wordmark } from '../components/ui.jsx';
-import { Cover, hasCover } from '../components/covers.jsx';
-import { buildPlan, dayProgress, latest, selfScans, slotProgress } from '../lib/plan.js';
-import { strainRisk } from '../lib/risk.js';
-import { scoreLabel, scoreTone } from '../lib/posture.js';
-import { playLink } from '../data/routines.js';
-import { TONE_COLOR } from '../components/PoseOverlay.jsx';
-import { allDoneFor } from './Plan.jsx';
+import {beep,buzz,hush,say,unlockAudio} from '../lib/coach.js';
+import {Finder} from '../components/Workbench.jsx';
 
-const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-export default function Home() {
-  const { s } = useStore();
-  const paused = buildPlan(s).paused;
-  const status = systemStatus(s);
-  const lvl = levelProgress(s.xp);
-  const streak = streakOf(s.activeDays);
-  const movesToday = s.moves[dayKey()] || 0;
-  const today = dayKey();
-  const month = new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-
-  const [selected, select] = useState(today);
-  const count = s.moves[selected] || 0;
-  const insights = SEED_POSTS.filter((p) => p.type === 'article');
-  const dateLine = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-
-  return (
-    <main className="screen dashboard">
-      <header className="home-head">
-        <Wordmark />
-        <div className="row" style={{ gap: 8 }}>
-          <Finder/>
-          <Link to="/profile" className="avatar-btn" aria-label="Your profile">{(s.name || 'You').slice(0, 1).toUpperCase()}</Link>
-        </div>
-      </header>
-
-      <section className="pad mt24">
-        <div className="eyebrow">{dateLine}{streak ? ` · Day ${streak} streak` : ''}</div>
-        <h1 className="h-hero">{greeting()}{s.name ? `, ${s.name}` : ''}</h1>
-      </section>
-
-      <div className="shortcuts">
-        {paused ? <Link to="/plan">Review pause</Link> : <Link to="/play/desk-reset"><Icon name="playCircle"/>Desk reset · 80s</Link>}
-        <Link to="/track"><Icon name="pulse"/>Log pain</Link>
-      </div>
-      <BodyToday s={s} />
-      {!paused && <>
-        <div className="mobile-clock"><BreakClock/></div>
-        <BreakBuilder/>
-      </>}
-      <div className="section-head"><h2 className="h-section">Posture tools</h2><Link to="/desk">Desk audit</Link></div>
-      <section className="grid2 mx mt14">
-        <Link to="/ai-scan" className="card feature-tile scan">
-          <span className="ft-ico"><Icon name="camera" size={22} /></span>
-          <b>AI Posture Scan</b>
-          <span>Camera measures your head, shoulders and hips in 1 minute</span>
-          <span className="ft-tag">Detect</span>
-        </Link>
-        <Link to="/guard" className="card feature-tile guard">
-          <span className="ft-ico"><Icon name="shield" size={22} /></span>
-          <b>Posture Guard</b>
-          <span>Live nudges when you slump at your desk</span>
-          <span className="ft-tag">Monitor</span>
-        </Link>
-      </section>
-
-      <section className="grid3 mx mt14">
-        <div className="card stat">
-          <Icon name="flame" color="#D9401F" />
-          <div className="n">{streak} day{streak === 1 ? '' : 's'}</div>
-          <div className="l">Streak</div>
-        </div>
-        <div className="card stat">
-          <Bolt size={20} color="#0B1B2B" />
-          <div className="n">{s.xp.toLocaleString()}</div>
-          <div className="l">XP · Level {lvl.level}</div>
-        </div>
-        <div className="card stat">
-          <Icon name="pulse" />
-          <div className="n">{movesToday}/6</div>
-          <div className="l">Moves today</div>
-        </div>
-      </section>
-
-      <section className="card mx mt14" style={{ padding: 16 }}>
-        <div className="row between">
-          <h2 className="h-card" style={{ fontFamily: 'var(--f-display)' }}>{month}</h2>
-          <Link to="/profile" style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)', minHeight: 44, display: 'flex', alignItems: 'center' }}>View month</Link>
-        </div>
-        <div className="week">
-          {weekDays().map((d, i) => {
-            const k = dayKey(d);
-            const cls = k === today ? 'today' : s.activeDays[k] ? 'done' : '';
-            return (
-              <button disabled={d > new Date() && k !== today} aria-pressed={selected===k} aria-label={d.toDateString()} onClick={()=>select(k)} className={'day ' + cls} key={k}>
-                <span className="d">{DOW[i]}</span>
-                <span className="n">{d.getDate()}</span>
-                <span className="dot" />
-              </button>
-            );
-          })}
-        </div>
-        <div className="week-info" aria-live="polite">
-          <span>{selected===today?'Today':new Date(selected+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})} · {count} {count===1?'move':'moves'}</span>
-          <Link to="/progress">Progress →</Link>
-        </div>
-      </section>
-
-      {status && (
-        <section className="card dark status-card mx mt14">
-          <div className="row between">
-            <span className="eyebrow">Hardware Scan · self-check</span>
-            <span style={{ fontSize: 12, color: 'var(--night-text)' }}>
-              {status.daysSince === 0 ? 'Today' : `${status.daysSince} day${status.daysSince === 1 ? '' : 's'} ago`}
-            </span>
-          </div>
-          <div className="row" style={{ alignItems: 'flex-end', gap: 14 }}>
-            <div className="big-num" style={{ fontSize: 56 }}>{status.total}<span style={{ fontSize: 28, color: 'var(--night-text)' }}>%</span></div>
-            <span className={'status-pill ' + status.tone} style={{ marginBottom: 6 }}><span className="dot" />{status.label}</span>
-          </div>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--night-soft)' }}>{status.summary}</p>
-          <div className="sys-bars">
-            {status.areas.map((a) => (
-              <div className="sys-bar" key={a.id}>
-                <span className="v">{a.v}</span>
-                <div className="track"><div className="fill" style={{ height: Math.round(a.v * 0.56), background: a.v < 60 ? 'var(--warm)' : 'var(--lime)' }} /></div>
-                <span className="l">{a.short}</span>
-              </div>
-            ))}
-          </div>
-          <div className="grid2" style={{ gap: 10 }}>
-            <Link to="/scan" className="btn lime md">Self-check <Icon name="arrow" size={18} width={2} /></Link>
-            <Link to="/track" className="btn ghost-dark md">Log pain</Link>
-          </div>
-        </section>
-      )}
-
-      <Link to="/track" className="card mx mt14 row between" style={{ padding: 20 }}>
-        <div className="stack" style={{ gap: 6, maxWidth: 190 }}>
-          <span className="eyebrow">Pain area</span>
-          <span style={{ fontFamily: 'var(--f-display)', fontSize: 22, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.1 }}>Where does it hurt today?</span>
-          <span className="row" style={{ gap: 6, fontWeight: 700, fontSize: 14, marginTop: 8 }}>Start check <Icon name="arrow" size={16} width={2} /></span>
-        </div>
-        <svg width="96" height="130" viewBox="0 0 200 270" aria-hidden="true">
-          <ellipse cx="100" cy="30" rx="19" ry="23" fill="#E4E6EA" />
-          <rect x="91" y="51" width="18" height="16" rx="6" fill="#E4E6EA" />
-          <path d="M60 78c0-6 5-10 12-10h56c7 0 12 4 12 10l-6 86c-1 12-5 24-7 32H73c-2-8-6-20-7-32z" fill="#E4E6EA" />
-          <rect x="38" y="74" width="18" height="78" rx="9" fill="#E4E6EA" transform="rotate(10 47 74)" />
-          <rect x="144" y="74" width="18" height="78" rx="9" fill="#E4E6EA" transform="rotate(-10 153 74)" />
-          <rect x="72" y="200" width="25" height="70" rx="12" fill="#E4E6EA" />
-          <rect x="103" y="200" width="25" height="70" rx="12" fill="#E4E6EA" />
-          <circle cx="100" cy="60" r="14" fill="#D9401F" fillOpacity=".85" />
-          <circle cx="100" cy="60" r="22" fill="none" stroke="#D9401F" strokeOpacity=".35" strokeWidth="2" />
-          <circle cx="152" cy="150" r="11" fill="#FF8A5B" />
-        </svg>
-      </Link>
-
-      <Link to="/posture" className="card dark mx mt14" style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
-        <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true" style={{ flex: '0 0 auto' }}>
-          <rect width="74" height="74" rx="20" fill="#132A40" />
-          <path d="M40 16 C 34 26, 30 36, 33 48 S 38 58, 38 62" fill="none" stroke="#2C4560" strokeWidth="2" strokeDasharray="3 4" />
-          {[[40, 20, -14], [37, 29, -10], [34, 38, -4], [33, 47, 2], [35, 56, 10]].map(([x, y, r]) => (
-            <rect key={y} x={x - 7} y={y - 3.5} width="14" height="7" rx="3" fill="#4FE3C1" transform={`rotate(${r} ${x} ${y})`} />
-          ))}
-          <circle cx="44" cy="11" r="4.5" fill="#4FE3C1" />
-        </svg>
-        <span className="grow">
-          <span className="eyebrow" style={{ color: 'var(--lime)', display: 'block' }}>Posture Lab</span>
-          <span style={{ display: 'block', fontFamily: 'var(--f-display)', fontSize: 20, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.15, marginTop: 4 }}>Set up your desk for a healthy spine</span>
-          <span style={{ display: 'block', fontSize: 13, color: 'var(--night-text)', marginTop: 6 }}>{Object.values(s.posture || {}).filter(Boolean).length}/6 checkpoints{s.desk ? ' · desk audit done' : ' · desk audit'}</span>
-        </span>
-        <Icon name="next" width={2} color="#FFFFFF" />
-      </Link>
-
-      <div className="section-head">
-        <h2 className="h-section">Play and check</h2>
-        <span className="eyebrow">Earn XP</span>
-      </div>
-      <section className="grid2 mx">
-        <Tool to="/bingo" icon="play" title="Pain Bingo" sub="Gamified symptom tracker" meta="5×5 · 12 lines" />
-        <Tool to="/scan" icon="scan" title="Hardware Scan" sub={'Self-check in 60\u00a0s'} meta="6 levels" />
-        <Tool to="/challenge" icon="dumbbell" title="Muscle Challenge" sub="Can your muscles beat it?" meta="8 challenges" />
-        <Tool to="/relief" icon="playCircle" title="Quick Relief" sub="Guided physio routines" meta="8 routines" />
-      </section>
-
-      <div className="section-head"><h2 className="h-section" style={{ fontSize: 20 }}>Health Shots</h2><Link to="/shots">Watch</Link></div>
-      <div className="h-scroll">{allShots(s).slice(0, 6).map((sh) => <ShotCard key={sh.id} sh={sh} s={s} />)}</div>
-
-      <section className="card dark mx mt14 row" style={{ padding: 20, gap: 14 }}>
-        <div className="grow">
-          <div style={{ fontWeight: 700, fontSize: 16 }}>Talk to a physiotherapist</div>
-          <div style={{ fontSize: 13, color: 'var(--night-text)', marginTop: 4, lineHeight: 1.4 }}>Video sessions, group classes and chat with physios</div>
-        </div>
-        <button className="btn lime sm" style={{ height: 48 }} onClick={() => go('/consult?match=1')}>Find</button>
-      </section>
-
-      <div className="section-head">
-        <h2 className="h-section">Clinical insights</h2>
-        <Link to="/feed">See all</Link>
-      </div>
-      <section className="h-scroll">
-        {insights.map((p, i) => (
-          <Link key={p.id} to={`/feed/${p.id}`} className="card flush insight">
-            {hasCover(p.art) ? (
-              <div className="cover-art"><Cover art={p.art} /></div>
-            ) : (
-              <div className={'cover ' + (i % 2 ? 'lime' : 'night')}>
-                <span className="eyebrow">{p.tag}</span>
-                <span className="t">{p.cover}</span>
-              </div>
-            )}
-            <div style={{ padding: '14px 16px 16px' }}>
-              <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>{p.title}</div>
-              <div className="sub" style={{ marginTop: 8 }}>{p.read} read · {p.author}</div>
-            </div>
-          </Link>
-        ))}
-      </section>
-
-      <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '24px 32px 20px', lineHeight: 1.5 }}>
-        Ctrl+Move supports self-checks and early warnings. It does not diagnose. See a clinician for severe or worsening pain. <Link to="/science" style={{ fontWeight: 700 }}>The science</Link>
-      </p>
-      <TabBar active="home" />
-    </main>
-  );
+function Row({to,icon,title,sub}) {
+  return <Link className="pRow" to={to}><Icon name={icon}/><span>{title}{sub&&<small>{sub}</small>}</span><Icon name="next" size={17}/></Link>;
+}
+function Sheet({title,close,children}) {
+  const ref=useRef(),start=useRef(null);
+  useEffect(()=>{
+    const d=ref.current;
+    d.showModal();
+    const prev=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    return ()=>{document.body.style.overflow=prev;d.close();};
+  },[]);
+  return <dialog ref={ref} className="pSheet" aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current && e.clientY<ref.current.getBoundingClientRect().top)close()}}>
+    <header onPointerDown={e=>{start.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}}
+      onPointerMove={e=>{if(start.current!==null)ref.current.style.transform='translateY('+Math.max(0,e.clientY-start.current)+'px)'}}
+      onPointerCancel={()=>{start.current=null;ref.current.style.transform=''}}
+      onPointerUp={e=>{if(start.current!==null && e.clientY-start.current>75)close();start.current=null;ref.current.style.transform=''}}>
+      <h2>{title}</h2><button aria-label="Close sheet" onPointerDown={e=>e.stopPropagation()} onClick={close}><Icon name="close"/></button>
+    </header>
+    {children}
+  </dialog>;
+}
+function Slider({run}){
+  const [x,set]=useState(0);
+  const origin=useRef(null),pressed=useRef(null);
+  return <button className="push" style={{'--drag':x+'px'}} onPointerDown={e=>{
+    pressed.current=origin.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);
+  }} onPointerMove={e=>{
+    if(origin.current!==null)set(Math.min(e.currentTarget.clientWidth-58,Math.max(0,e.clientX-origin.current)));
+  }} onPointerCancel={()=>{origin.current=null;set(0)}} onPointerUp={e=>{
+    const d=e.clientX-origin.current;
+    origin.current=null;set(0);
+    if(d>e.currentTarget.clientWidth*.68)run();
+  }} onClick={e=>{
+    if(e.detail===0 || pressed.current===null || Math.abs(e.clientX-pressed.current)<9)run();
+    pressed.current=null;
+  }}>
+    <span><Icon name="arrow" size={22}/></span>Slide or tap to start
+  </button>
 }
 
-function Tool({ to, icon, title, sub, meta }) {
-  return (
-    <Link to={to} className="card tool">
-      <span className="ico"><Icon name={icon} size={22} /></span>
-      <span>
-        <b>{title}</b>
-        <span className="s">{sub}</span>
-        <span className="m">{meta}</span>
-      </span>
-    </Link>
-  );
+function Rating({value,set,label}){
+  return <div className="rating"><div className="pLine"><b>{label}</b><b>{value===null?'Optional':value+'/10'}</b></div>
+    <div className="pLine adjust"><button aria-label="Decrease discomfort" onClick={()=>set(Math.max(0,(value??0)-1))}>−</button><input type="range" min="0" max="10" value={value??0} aria-label={label} onChange={e=>set(+e.target.value)} onPointerUp={e=>set(+e.currentTarget.value)}/><button aria-label="Increase discomfort" onClick={()=>set(Math.min(10,(value??0)+1))}>+</button></div>
+    <div className="pLine"><button onClick={()=>set(0)}>0 · None</button><button onClick={()=>set(null)}>Skip rating</button><button onClick={()=>set(10)}>10 · Worst</button></div>
+  </div>;
 }
-
-// Top of Home: the 6-minute baseline for new users, then the daily picture.
-function BodyToday({ s }) {
-  const { actions } = useStore();
-  const plan = buildPlan(s);
-  const prog = dayProgress(plan, s);
-  const scan = latest(selfScans(s));
-  const risk = strainRisk(s);
-  const steps = [
-    { id: 'checkin', done: (s.checkins || []).length > 0, title: 'Body Check-in', sub: 'Safety first, then where you feel strain', to: '/checkin', mins: '2 min' },
-    { id: 'scan', done: !!scan, title: 'AI Posture Scan', sub: 'The camera measures your posture', to: '/ai-scan', mins: '1 min' },
-    { id: 'desk', done: !!s.desk, title: 'Desk Audit', sub: '19 quick checks of your setup', to: '/desk', mins: '3 min' },
-  ];
-  const doneN = steps.filter((x) => x.done).length;
-  const started = s.plan && s.plan.startedAt;
-  const today = ((s.plan && s.plan.done) || {})[dayKey()] || {};
-
-  if (!started && doneN < 3) {
-    const nextStep = steps.find((x) => !x.done);
-    return (
-      <section className="card dark mx mt20 baseline">
-        <div className="row between">
-          <span className="eyebrow" style={{ color: 'var(--lime)' }}>Your baseline · 6 min</span>
-          <span className="eyebrow" style={{ color: 'var(--night-text)' }}>{doneN}/3</span>
-        </div>
-        <h2 className="baseline-title">Three quick checks</h2>
-        <div className="baseline-steps">
-          {steps.map((x, i) => (
-            <Link key={x.id} to={x.to} className={'baseline-step' + (x.done ? ' done' : '') + (x === nextStep ? ' next' : '')}>
-              <span className="bs-n">{x.done ? <Icon name="check" size={15} width={3} /> : i + 1}</span>
-              <span className="grow"><b>{x.title}</b><span>{x.sub}</span></span>
-              <span className="bs-m">{x.done ? 'Done' : x.mins}</span>
-            </Link>
-          ))}
-        </div>
-        <Link to={nextStep.to} className="btn lime md block">{doneN ? `Next: ${nextStep.title}` : 'Start body check-in'} <Icon name="arrow" size={18} width={2} /></Link>
-        {doneN > 0 && <button className="btn text" style={{ color: 'var(--night-soft)' }} onClick={() => { actions.startPlan(); go('/plan'); }}>Skip and start my plan now</button>}
-      </section>
-    );
+function Session({index,close}) {
+  const item=breaks[index];
+  const {s,actions}=useStore();
+  const [phase,change]=useState('ready'),[before,rate]=useState(null),[after,report]=useState(null);
+  const [left,tick]=useState(item.seconds),[quiet,mute]=useState(s.settings.voice===false);
+  const deadline=useRef(0),record=useRef(null);
+  const running=phase==='run',end=phase==='end';
+  const finish=()=>{
+    if(record.current)return;
+    const at=Date.now();record.current=at;
+    actions.logPocket({at,date:dayKey(),title:item.title,seconds:item.seconds,before,after:null});
+    change('end');hush();
+    if(!quiet)beep('done');
+    if(s.settings.haptics)buzz([90,70,90]);
+  };
+  useEffect(()=>{
+    if(!running)return;
+    const id=setInterval(()=>{
+      const n=Math.max(0,Math.ceil((deadline.current-Date.now())/1000));
+      tick(n);if(!n)finish();
+    },200);
+    return ()=>clearInterval(id);
+  },[running,quiet]);
+  useEffect(()=>()=>hush(),[]);
+  function start(){
+    if(running){hush();change('pause');return}
+    if(!quiet){unlockAudio();if(phase==='ready')say(item.cue)}
+    deadline.current=Date.now()+left*1000;
+    change('run');
   }
+  function exit(){
+    if(end)actions.ratePocket(record.current,after);
+    close();
+  }
+  useEffect(()=>{
+    const key=e=>{
+      if(before<7 && e.code==='Space' && !e.repeat && !['BUTTON','INPUT','A'].includes(e.target.tagName)&&!end){
+        e.preventDefault();start();
+      }
+    };
+    window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key);
+  });
+  const severe=before>=7;
+  useEffect(()=>{
+    if(!running || !navigator.wakeLock)return;
+    let active=true,lock;
+    navigator.wakeLock.request('screen').then(l=>{if(active)lock=l;else l.release()}).catch(()=>{});
+    return ()=>{active=false;lock?.release()};
+  },[running]);
+  return <Sheet title={end?'Break complete':item.title} close={exit}>
+    {phase==='ready'?<>
+      <div className="pLine"><b>{lengthLabel(item.seconds)} · {item.label}</b><button className="soundToggle" aria-pressed={!quiet} onClick={()=>{actions.setSetting('voice',quiet);mute(!quiet)}}><Icon name={quiet?'mute':'sound'} size={18}/>{quiet?'Silent':'Voice on'}</button></div>
+      <p>{item.cue}</p>
+      <Rating value={before} set={rate} label="Discomfort now"/>
+      <div className="pNote">{severe?'You selected 7/10 or above. This app pauses here as a precaution. Seek medical advice before exercising.':'Only start if comfortable. Stop if symptoms worsen. Seek medical advice for new, severe or unexplained symptoms.'} <Link to="/checkin">Safety check</Link></div>
+      {severe?<Link to="/checkin" className="pPrimary">Pause and review symptoms</Link>:<Slider run={start}/>}
+    </>:end?<>
+      <p>{item.title} · {lengthLabel(item.seconds)} logged</p>
+      <Rating value={after} set={report} label="Discomfort after"/>
+      <p aria-live="polite">{after>=7 || (after!=null&&before!=null&&after>before)?'Stop here. If symptoms are severe or worsening, seek medical advice.':before!=null&&after!=null?(before===after?'Same as before.':(before-after)+(before-after===1?' point lower than before.':' points lower than before.')):'Your rating is optional.'}</p>
+      <button className="pPrimary" onClick={exit}>Done</button>
+      <Link to="/journal" onClick={exit} className="pQuiet">Review my week</Link>
+    </>:<>
+      <div className="pScene"><Valley index={index}/><strong role="timer">{time(left)}</strong></div>
+      <p>{item.cue}</p>
+      <button className="soundToggle" onClick={()=>{if(!quiet)hush();else unlockAudio();actions.setSetting("voice",quiet);mute(!quiet)}}><Icon name={quiet?"mute":"sound"}/>{quiet?"Enable sound":"Mute"}</button>
+      <small>{quiet?'Sound is off.':item.tip}</small>
+      <button className="pPrimary" onClick={start}>{running?'Pause':'Resume'}</button>
+      <button className="pQuiet" onClick={close}>End without logging</button>
+    </>}
+  </Sheet>;
+}
 
-  const top = plan.paused ? [] : plan.slots.slice(0, 3);
-  return (
-    <>
-      <section className="card dark mx mt20 body-today">
-        <div className="bt-score">
-          <Ring size={104} stroke={9} pct={scan && scan.score != null ? scan.score : 0} color={TONE_COLOR[scoreTone(scan ? scan.score : null)]}>
-            <span style={{ fontFamily: 'var(--f-display)', fontSize: 32, fontWeight: 800 }}>{scan && scan.score != null ? scan.score : '–'}</span>
-          </Ring>
-          <span className="bt-cap">Posture</span>
-        </div>
-        <div className="grow stack" style={{ gap: 6 }}>
-          <span className="eyebrow" style={{ color: 'var(--lime)' }}>Your body today</span>
-          <b style={{ fontSize: 18, lineHeight: 1.2 }}>{scan ? scoreLabel(scan.score) : 'Scan to get your posture score'}</b>
-          {risk && <span className={'band ' + risk.tone} style={{ alignSelf: 'flex-start' }}>Strain risk: {risk.level}</span>}
-          <div className="bt-bar" aria-label={`Today's plan ${Math.round(prog.pct * 100)}% done`}><i style={{ width: `${prog.pct * 100}%` }} /></div>
-          <span style={{ fontSize: 12, color: 'var(--night-text)' }}>{plan.paused ? 'Plan paused for safety' : `Today's plan ${Math.round(prog.pct * 100)}% done`}</span>
-        </div>
-      </section>
-      {top.length > 0 && (
-        <section className="card mx mt12 today-list">
-          <div className="row between" style={{ marginBottom: 4 }}>
-            <b style={{ fontFamily: 'var(--f-display)', fontSize: 17 }}>Today's prescription</b>
-            <Link to="/plan" style={{ fontSize: 13, fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>Full plan</Link>
-          </div>
-          {top.map((slot) => {
-            const p = slotProgress(slot, today);
-            return (
-              <div key={slot.id} className="today-row">
-                <span className={'slot-n sm' + (p.complete ? ' done' : '')}>{p.complete ? <Icon name="check" size={13} width={3} /> : ''}</span>
-                <span className="grow"><b>{slot.title}</b><span className="sub" style={{ display: 'block' }}>{slot.kind === 'count' ? `${p.value}/${slot.target} today` : slot.kind === 'minutes' ? `${p.value}/${slot.target} min` : slot.when}</span></span>
-                {slot.kind === 'minutes'
-                  ? <button className="btn sm" onClick={() => actions.planTick(slot.id, slot.step, slot.xp, slot.target, allDoneFor(plan))}>+{slot.step}</button>
-                  : <Link to={playLink(slot.moves, slot.title, slot.id)} className={'btn sm ' + (p.complete ? '' : 'ink')}>{p.complete ? 'Again' : 'Start'}</Link>}
-              </div>
-            );
-          })}
-        </section>
-      )}
-    </>
-  );
+function Deck({open}) {
+  const {s}=useStore();
+  const order=breaks.map((_,i)=>i);
+  const first=s.settings.preferred||0;
+  if(order.includes(first))order.unshift(...order.splice(first,1));
+  const rail=useRef();
+  const [selected,set]=useState(0);
+  const select=i=>rail.current.children[i]?.scrollIntoView({block:'nearest',inline:'center',behavior:s.settings.still||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  return <>
+    <div className="pLine"><h2>Choose a break</h2><span className="swipeHint">Swipe or use arrows</span></div>
+    <div className="rail" ref={rail} role="region" aria-label="Desk breaks" onScroll={e=>{
+      const r=e.currentTarget;
+      set(Math.max(0,Math.min(3,Math.round(r.scrollLeft/(r.children[1].offsetLeft-r.children[0].offsetLeft)))));
+    }} onKeyDown={e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();const i=Math.max(0,Math.min(3,selected+(e.key==='ArrowLeft'?-1:1)));
+        rail.current.children[i].focus({preventScroll:true});select(i);
+      }
+    }}>
+      {order.map(i=>breaks[i]).map((b,i)=><button key={b.title} className="postcard" onClick={()=>open(order[i])} onFocus={e=>{if(e.target.matches(':focus-visible'))select(i)}}>
+        <Valley index={order[i]}/><span className="pCaption"><small>{lengthLabel(b.seconds)} · {b.label}</small><strong>{b.title}</strong></span><span className="pPlay"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg></span>
+      </button>)}
+    </div>
+    <div className="pLine deckControls">
+      <button aria-label="Previous break" disabled={!selected} onClick={()=>select(selected-1)}><Icon name="back"/></button>
+      <span aria-live="polite">{breaks[order[selected]].intro}</span>
+      <button aria-label="Next break" disabled={selected===3} onClick={()=>select(selected+1)}><Icon name="next"/></button>
+    </div>
+  </>;
+}
+function Journal(){
+  const {s,toast}=useStore();
+  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return dayKey(d)});
+  const [day,choose]=useState(days[6]),[copy,show]=useState(false);
+  const logs=(s.pocket||[]).filter(l=>days.includes(l.date));
+  const recent=logs.filter(l=>l.date===day).reverse();
+  const total=logs.reduce((a,l)=>a+l.seconds,0);
+  const paired=logs.filter(l=>l.before!=null&&l.after!=null);
+  const line=l=>new Date(l.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+l.title+' · '+lengthLabel(l.seconds);
+  const result=l=>'Discomfort '+(l.before??'—')+' → '+(l.after??'—')+' / 10';
+  const summary=['Ctrl+Move · My last seven days',days[0]+' to '+days[6],logs.length+(logs.length===1?' guided break · ':' guided breaks · ')+time(total)+' (min:sec)',...logs.map(l=>l.date+' '+line(l)+' · '+result(l))].join('\n');
+  return <>
+    <h1>My week</h1>
+    <div className="pSummary"><strong>{time(total)}</strong> min:sec <p>{logs.length} guided {logs.length===1?"break":"breaks"} in the last 7 days</p>
+      <div className="pWeek">{days.map(d=><button key={d} aria-label={d} aria-pressed={d===day} onClick={()=>choose(d)}>{new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short'}).slice(0,2)}<b>{+d.slice(-2)}</b><i style={{opacity:logs.some(l=>l.date===d)?1:0}}/></button>)}</div>
+    </div>
+    <h2>{day===days[6]?'Today':new Date(day+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h2>
+    {recent.length?recent.map(l=><div className="pRecord" key={l.at}><b>{line(l)}</b><p>{result(l)}</p></div>):<p>No guided breaks logged for this day.</p>}
+    {paired.length>1&&<div className="pNote">{paired.filter(l=>l.after<l.before).length} of {paired.length} paired ratings were lower after a break. Many things can affect these ratings.</div>}
+    {!!logs.length&&<button className="pPrimary" onClick={()=>show(!copy)}>{copy?'Hide summary':'Prepare summary for my physio'}</button>}
+    {copy&&<><textarea readOnly aria-label="Weekly summary" rows={6} value={summary} onFocus={e=>e.target.select()}/><button className="pQuiet" onClick={async()=>{try{await navigator.clipboard.writeText(summary);toast('Summary copied')}catch{toast('Select the summary and copy it manually')}}}>Copy summary</button></>}
+    <Row to="/progress" title="Plan and activity history" icon="pulse"/>
+    <Row to="/track" title="Log pain on the body map" icon="track"/>
+    <p>Guided breaks are stored in this browser, up to 365 entries. Clearing site data removes them. No summary is sent automatically.</p>
+  </>;
+}
+
+function Sources(){
+  return <><h1>Behind the breaks</h1><p>For the people who build the tools we use every day. While the next build runs, give yourself a moment away from the screen.</p>
+    <p>With gratitude, Astra &amp; MotionPlus Physio</p>
+    {evidence.map(([title,desc,name,url])=><section key={title} className="pRecord"><h2>{title}</h2><p>{desc}</p><a target="_blank" rel="noreferrer" href={url}>{name} ↗</a></section>)}
+    <small>Reviewed 27 December 2026 · General wellness support. Seek professional assessment for persistent or worsening symptoms.</small>
+  </>;
+}
+export default function Home({page='home'}){
+  const {s}=useStore();
+  const [session,open]=useState(null);
+  const plan=buildPlan(s);
+  const blocked=plan.paused;
+  const count=(s.pocket||[]).filter(l=>l.date===dayKey()).length;
+  const latest=s.pocket?.at(-1);
+  const previous=breaks.findIndex(b=>b.title===latest?.title);
+  const rated=latest?.before!=null && latest?.after!=null;
+  const today=page==='home';
+  const guard=<Link className="pAlert" to="/plan">{plan.flag==='emergency'?'Seek emergency medical care now.':'See a doctor before exercising.'} Review safety advice →</Link>;
+  return <main className="screen pocket">
+    <div className="pWrap">
+      <header className="pLine pHead"><Link to="/home"><Wordmark/></Link><Finder/></header>
+      {today&&<>
+        <div className="pLine dateStrip"><span>{new Date().toLocaleDateString('en',{weekday:'long',day:'numeric',month:'short'})}</span><Link to="/journal">{count} {count===1?'break':'breaks'} today</Link></div>
+        <h1>{s.name?'Hi, '+s.name+'.':'Time for a pause?'}</h1>
+        <div className="checkPair"><Link to="/checkin"><Icon name="shield"/>Check in</Link><Link to="/track"><Icon name="track"/>Log pain</Link></div>
+      </>}
+      {page==='move'&&<h1>Move with me</h1>}
+      {(today||page==='move')&&(blocked?guard:<Deck open={open}/>)}
+      {session!==null&&!blocked&&<Session index={session} close={()=>open(null)}/>}
+      {today&&<>
+        {!blocked&&<div className="mobile-clock pocketClock"><FocusClock/></div>}
+        {latest&&<section className="pRecord recent">
+          <b>Last break · {latest.title}</b>
+          <p>{rated?'Discomfort '+latest.before+' → '+latest.after+' / 10':new Date(latest.at).toLocaleString()}</p>
+          {rated && latest.after>latest.before?<Link to="/checkin">Feeling worse? Review symptoms</Link>:<Link to="/journal">See my week</Link>}
+          {!blocked&&previous>=0&&rated&&latest.after<latest.before&&latest.after<7&&<button onClick={()=>open(previous)}>Repeat break</button>}
+        </section>}
+        <Row to={s.checkins.length?"/plan":"/checkin"} title="My movement plan" sub={s.checkins.length?'Review today’s activities':'Start with a body check-in'} icon="pulse"/>
+        <Row to="/workplace" title="Check my workspace" icon="scan"/>
+        <Row to="/evidence" title="For the people behind the code" sub="A note from Astra · Research and sources" icon="spark"/>
+      </>}
+      {page==='move'&&!blocked&&<>
+        <h2>My routines</h2><BreakBuilder/>
+        <Row to="/plan" title="Daily movement plan" icon="track"/>
+        <Row to="/relief" title="Browse exercises" icon="dumbbell"/>
+        <Row to="/checkin" title="Review symptoms before moving" icon="shield"/>
+      </>}
+      {page==='workplace'&&<>
+        <h1>My workspace</h1>
+        <p>Make one adjustment at a time. Give yourself room to change position throughout the day.</p>
+        <Row to="/desk" icon="check" title="Desk audit" sub={s.desk?'Review my setup':'Check your chair, screen and work surface'}/>
+        <Row to="/posture" icon="track" title="Desk setup guide"/>
+        <Row to="/ai-scan" icon="camera" title="Posture snapshot" sub="Optional camera estimate"/>
+        <Row to="/guard" icon="shield" title="Posture Guard" sub="Optional live reminders"/>
+        <p>A camera angle cannot diagnose pain or predict injury. Use it as a reference only.</p>
+        <Row to="/evidence" title="Read the evidence" icon="feed"/>
+      </>}
+      {page==='journal'&&<Journal/>}
+      {page==='evidence'&&<Sources/>}
+      <footer>MotionPlus Physio · Wellness support only</footer>
+    </div>
+    <TabBar active={page}/>
+  </main>
 }
