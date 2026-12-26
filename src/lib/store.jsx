@@ -155,6 +155,8 @@ export function StoreProvider({ children }) {
       return { ...s, xp, tried, routinesDone: s.routinesDone + 1, moves: { ...s.moves, [k]: (s.moves[k] || 0) + 1 }, sit: { ...s.sit, start: s.sit.start ? Date.now() : null, notified: false } };
     }),
 
+    saveBreakMix: (moves) => update((s) => ({ ...s, breakMix: moves }), { active: false }),
+    setSitGoal: (goal) => update((s) => s.sit.start ? s : ({ ...s, sit: { ...s.sit, goal } }), { active: false }),
     startSit: () => update((s) => ({ ...s, sit: { ...s.sit, start: Date.now(), notified: false } }), { active: false }),
     stopSit: () => update((s) => ({ ...s, sit: { ...s.sit, start: null, notified: false } }), { active: false }),
     markSitNotified: () => update((s) => ({ ...s, sit: { ...s.sit, notified: true } }), { active: false }),

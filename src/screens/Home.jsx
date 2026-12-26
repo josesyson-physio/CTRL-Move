@@ -1,7 +1,10 @@
+import BreakBuilder from '../components/BreakBuilder.jsx';
+import { useState } from 'react';
+import { Finder, BreakClock } from '../components/Workbench.jsx';
 import ShotCard from '../components/ShotCard.jsx';
 import { allShots } from '../lib/people.js';
 import { Link, go } from '../lib/router.jsx';
-import { useStore, useTicker } from '../lib/store.jsx';
+import { useStore } from '../lib/store.jsx';
 import { dayKey, greeting, levelProgress, streakOf, systemStatus, weekDays } from '../lib/score.js';
 import { SEED_POSTS } from '../data/feed.js';
 import { AREAS } from '../data/zones.js';
@@ -17,7 +20,8 @@ import { allDoneFor } from './Plan.jsx';
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function Home() {
-  const { s, actions } = useStore();
+  const { s } = useStore();
+  const paused = buildPlan(s).paused;
   const status = systemStatus(s);
   const lvl = levelProgress(s.xp);
   const streak = streakOf(s.activeDays);
@@ -25,23 +29,17 @@ export default function Home() {
   const today = dayKey();
   const month = new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-  useTicker(!!s.sit.start, 1000);
-  const goalMs = s.sit.goal * 60000;
-  const elapsed = s.sit.start ? Date.now() - s.sit.start : 0;
-  const left = Math.max(0, goalMs - elapsed);
-  const mm = String(Math.floor(left / 60000)).padStart(2, '0');
-  const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
-  const due = s.sit.start && left === 0;
-
+  const [selected, select] = useState(today);
+  const count = s.moves[selected] || 0;
   const insights = SEED_POSTS.filter((p) => p.type === 'article');
   const dateLine = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
   return (
-    <main className="screen">
+    <main className="screen dashboard">
       <header className="home-head">
         <Wordmark />
         <div className="row" style={{ gap: 8 }}>
-          <Link to="/mission" className="icon-btn" aria-label="Our mission"><Icon name="spark" /></Link>
+          <Finder/>
           <Link to="/profile" className="avatar-btn" aria-label="Your profile">{(s.name || 'You').slice(0, 1).toUpperCase()}</Link>
         </div>
       </header>
@@ -49,11 +47,18 @@ export default function Home() {
       <section className="pad mt24">
         <div className="eyebrow">{dateLine}{streak ? ` · Day ${streak} streak` : ''}</div>
         <h1 className="h-hero">{greeting()}{s.name ? `, ${s.name}` : ''}</h1>
-        <p className="muted" style={{ margin: '8px 0 0', fontSize: 15 }}>{s.plan && s.plan.startedAt ? 'Small moves, every day. Here is today.' : 'Let\u2019s find your strain before it finds you.'}</p>
       </section>
 
+      <div className="shortcuts">
+        {paused ? <Link to="/plan">Review pause</Link> : <Link to="/play/desk-reset"><Icon name="playCircle"/>Desk reset · 80s</Link>}
+        <Link to="/track"><Icon name="pulse"/>Log pain</Link>
+      </div>
       <BodyToday s={s} />
-
+      {!paused && <>
+        <div className="mobile-clock"><BreakClock/></div>
+        <BreakBuilder/>
+      </>}
+      <div className="section-head"><h2 className="h-section">Posture tools</h2><Link to="/desk">Desk audit</Link></div>
       <section className="grid2 mx mt14">
         <Link to="/ai-scan" className="card feature-tile scan">
           <span className="ft-ico"><Icon name="camera" size={22} /></span>
@@ -97,34 +102,18 @@ export default function Home() {
             const k = dayKey(d);
             const cls = k === today ? 'today' : s.activeDays[k] ? 'done' : '';
             return (
-              <div className={'day ' + cls} key={k}>
+              <button disabled={d > new Date() && k !== today} aria-pressed={selected===k} aria-label={d.toDateString()} onClick={()=>select(k)} className={'day ' + cls} key={k}>
                 <span className="d">{DOW[i]}</span>
                 <span className="n">{d.getDate()}</span>
                 <span className="dot" />
-              </div>
+              </button>
             );
           })}
         </div>
-      </section>
-
-      <section className="card mx mt14 stack" style={{ gap: 14 }}>
-        <div className="row between">
-          <div>
-            <div className="eyebrow">{s.sit.start ? (due ? 'Time to move' : 'Next move in') : 'Work block'}</div>
-            <div className="timer-num">{s.sit.start ? `${mm}:${ss}` : `${s.sit.goal}:00`}</div>
-            <div className="sub">{s.sit.start ? `You've been seated ${Math.floor(elapsed / 60000)} min` : 'We nudge you to move every 45 minutes'}</div>
-          </div>
-          {s.sit.start ? (
-            <Link to="/play/desk-reset" className={'btn sm ' + (due ? 'lime' : 'ink')} style={{ height: 50 }}>Move now</Link>
-          ) : (
-            <button className="btn sm ink" style={{ height: 50 }} onClick={() => {
-              actions.startSit();
-              if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
-            }}>Start</button>
-          )}
+        <div className="week-info" aria-live="polite">
+          <span>{selected===today?'Today':new Date(selected+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})} · {count} {count===1?'move':'moves'}</span>
+          <Link to="/progress">Progress →</Link>
         </div>
-        <div className="bar"><i style={{ width: s.sit.start ? `${Math.min(100, (elapsed / goalMs) * 100)}%` : '0%' }} /></div>
-        {s.sit.start && <button className="btn text" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={actions.stopSit}>Stop work block</button>}
       </section>
 
       {status && (
@@ -207,19 +196,6 @@ export default function Home() {
       <div className="section-head"><h2 className="h-section" style={{ fontSize: 20 }}>Health Shots</h2><Link to="/shots">Watch</Link></div>
       <div className="h-scroll">{allShots(s).slice(0, 6).map((sh) => <ShotCard key={sh.id} sh={sh} s={s} />)}</div>
 
-      <Link to="/consult" className="card mx mt12 row" style={{ padding: 16, gap: 14 }}>
-        <span className="avatars">
-          <span style={{ background: 'var(--ink)', color: '#fff' }}>J</span>
-          <span style={{ background: 'var(--ink-2)', color: '#fff' }}>A</span>
-          <span style={{ background: 'var(--lime)' }}>V</span>
-        </span>
-        <span className="grow">
-          <b style={{ display: 'block', fontSize: 16 }}>Tele-therapy</b>
-          <span className="sub" style={{ display: 'block' }}>1:1 video, group classes and chat</span>
-        </span>
-        <Icon name="next" width={2} />
-      </Link>
-
       <section className="card dark mx mt14 row" style={{ padding: 20, gap: 14 }}>
         <div className="grow">
           <div style={{ fontWeight: 700, fontSize: 16 }}>Talk to a physiotherapist</div>
@@ -293,10 +269,10 @@ function BodyToday({ s }) {
     return (
       <section className="card dark mx mt20 baseline">
         <div className="row between">
-          <span className="eyebrow" style={{ color: 'var(--lime)' }}>Start here · 6 minutes</span>
+          <span className="eyebrow" style={{ color: 'var(--lime)' }}>Your baseline · 6 min</span>
           <span className="eyebrow" style={{ color: 'var(--night-text)' }}>{doneN}/3</span>
         </div>
-        <h2 className="baseline-title">Find your strain before it finds you</h2>
+        <h2 className="baseline-title">Three quick checks</h2>
         <div className="baseline-steps">
           {steps.map((x, i) => (
             <Link key={x.id} to={x.to} className={'baseline-step' + (x.done ? ' done' : '') + (x === nextStep ? ' next' : '')}>
@@ -306,7 +282,7 @@ function BodyToday({ s }) {
             </Link>
           ))}
         </div>
-        <Link to={nextStep.to} className="btn lime md block">{doneN ? `Next: ${nextStep.title}` : 'Start my baseline'} <Icon name="arrow" size={18} width={2} /></Link>
+        <Link to={nextStep.to} className="btn lime md block">{doneN ? `Next: ${nextStep.title}` : 'Start body check-in'} <Icon name="arrow" size={18} width={2} /></Link>
         {doneN > 0 && <button className="btn text" style={{ color: 'var(--night-soft)' }} onClick={() => { actions.startPlan(); go('/plan'); }}>Skip and start my plan now</button>}
       </section>
     );

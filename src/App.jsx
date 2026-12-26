@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { go, match, useRoute } from './lib/router.jsx';
 import { StoreProvider, useStore } from './lib/store.jsx';
-import { Toasts, Wordmark } from './components/ui.jsx';
-import { PILLARS } from './screens/Mission.jsx';
+import { Toasts } from './components/ui.jsx';
+import { Workbench } from './components/Workbench.jsx';
+import './workspace.css';
 import Splash from './screens/Splash.jsx';
 import Home from './screens/Home.jsx';
 import PainMap from './screens/PainMap.jsx';
@@ -88,23 +89,6 @@ function Screen() {
   return <div className="device" ref={device}>{el}</div>;
 }
 
-// Desktop-only panel beside the phone frame.
-function Vision() {
-  return (
-    <aside className="vision" aria-label="About Ctrl+Move">
-      <Wordmark big />
-      <h2>Preventive health, <em>one move</em> at a time.</h2>
-      <p>Ctrl+Move is a physiotherapist in your pocket for people who work at desks. It spots early strain, nudges you to move before pain starts, and makes staying well feel like a game.</p>
-      <div className="pillars">
-        {PILLARS.map((x) => (
-          <div className="pillar" key={x.t}><b>{x.t}</b><span>{x.d}</span></div>
-        ))}
-      </div>
-      <div className="made">BY MOTIONPLUS PHYSIO · OPEN ON YOUR PHONE TO INSTALL</div>
-    </aside>
-  );
-}
-
 // Fires the "time to move" reminder when a work block ends.
 function SitWatcher() {
   const { s, actions, toast } = useStore();
@@ -113,7 +97,7 @@ function SitWatcher() {
     const check = () => {
       if (Date.now() - s.sit.start < s.sit.goal * 60000) return;
       actions.markSitNotified();
-      toast('Time to move. Your 90-second desk reset is ready.');
+      toast('Time to move. Your 80-second desk reset is ready.');
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification('Time to move', { body: 'Your desk reset is ready in Ctrl+Move.', icon: './icon.svg' });
@@ -132,7 +116,7 @@ export default function App() {
   return (
     <StoreProvider>
       <div className="stage">
-        <Vision />
+        <Workbench />
         <Screen />
       </div>
       <SitWatcher />
