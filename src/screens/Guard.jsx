@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { notify } from '../lib/notify.js';
 import { go, Link } from '../lib/router.jsx';
 import { useStore } from '../lib/store.jsx';
 import { cameraSupported, engineAvailable, getPose, openCamera, stopStream } from '../lib/pose.js';
@@ -223,11 +224,7 @@ function Live({ onEnd, onCancel }) {
     if (sound) beep(soft ? 'tick' : 'nudge');
     buzz(soft ? 30 : [60, 60, 60]);
     toast(`${title}. ${body}`);
-    try {
-      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body, icon: './icon.svg', tag: 'ctrlmove-guard', silent: !sound });
-      }
-    } catch (e) { /* service-worker-only notifications */ }
+    if (document.hidden) notify(title, { body, tag: 'ctrlmove-guard', url: './#/guard', silent: !sound });
   }
 
   const end = () => {

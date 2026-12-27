@@ -4,6 +4,7 @@ import { BADGES, useStore } from '../lib/store.jsx';
 import { dayKey, levelProgress, monthGrid } from '../lib/score.js';
 import { Icon, Sheet, TabBar } from '../components/ui.jsx';
 import { BREAKS } from '../data/breaks.js';
+import { ReminderStatus } from '../components/FocusTimer.jsx';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -104,6 +105,7 @@ export default function Profile() {
         ].map(([k, label, on]) => (
           <button key={k} role="switch" aria-checked={on} onClick={() => actions.setSetting(k, !on)}>{label}<i /></button>
         ))}
+        <div className="reminders"><b>Break reminders</b><ReminderStatus /></div>
       </section>
 
       <div className="section-head"><h2 className="h-section" style={{ fontSize: 18 }}>Physical parameters</h2></div>

@@ -4,6 +4,7 @@ import { StoreProvider, useStore } from './lib/store.jsx';
 import { Toasts } from './components/ui.jsx';
 import Bench from './components/Bench.jsx';
 import { buildPlan } from './lib/plan.js';
+import { notify } from './lib/notify.js';
 import Splash from './screens/Splash.jsx';
 import Home from './screens/Home.jsx';
 import PainMap from './screens/PainMap.jsx';
@@ -116,12 +117,9 @@ function SitWatcher() {
       if (Date.now() - s.sit.start < s.sit.goal * 60000) return;
       actions.markSitNotified();
       toast('Time for a break. Choose a pause that suits you.');
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('Time to move', { body: 'Your desk break is ready in Ctrl+Move.', icon: './icon.svg' });
-        }
-      } catch (e) { /* some browsers only allow notifications from a service worker */ }
-      if (s.settings.haptics !== false && navigator.vibrate) navigator.vibrate([120, 80, 120]);
+      const haptic = s.settings.haptics !== false;
+      notify('Time for a break', { body: 'Your desk break is ready in Ctrl+Move.', tag: 'ctrlmove-break', url: './#/move', vibrate: haptic ? [120, 80, 120] : undefined });
+      if (haptic && navigator.vibrate) navigator.vibrate([120, 80, 120]);
     };
     check();
     const t = setInterval(check, 10000);

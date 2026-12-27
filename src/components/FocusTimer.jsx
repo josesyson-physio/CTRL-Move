@@ -2,13 +2,26 @@ import { useState } from 'react';
 import { Link } from '../lib/router.jsx';
 import { useStore, useTicker } from '../lib/store.jsx';
 import { clock } from '../data/breaks.js';
+import { askToNotify, notifyState } from '../lib/notify.js';
+
+// What the user sees about system reminders on this device.
+export function ReminderStatus() {
+  const [perm, setPerm] = useState(notifyState);
+  if (perm === 'default') return <button onClick={async () => setPerm(await askToNotify())}>Allow reminders</button>;
+  const text = {
+    granted: 'Reminders are on. They arrive while Ctrl+Move is open or was used recently; a locked phone can delay them.',
+    denied: 'Notifications are blocked for this site. Turn them on in your browser\'s site settings to get reminders.',
+    'ios-home-screen': 'On iPhone, add Ctrl+Move to your Home Screen (Share, then Add to Home Screen) and open it from there to allow reminders.',
+    unsupported: 'This browser cannot show notifications. Reminders appear inside the app.',
+  }[perm];
+  return <p>{text}</p>;
+}
 
 // Focus timer: reminds you to take a break after 20, 30, 45 or 60 minutes.
 export default function FocusTimer() {
   const { s, actions } = useStore();
   const sit = s.sit;
   const [open, setOpen] = useState(false);
-  const [perm, setPerm] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'));
   const on = !!sit.start;
   useTicker(on && !sit.notified, 1000);
   const left = on ? Math.max(0, Math.ceil((sit.start + sit.goal * 60000 - Date.now()) / 1000)) : sit.goal * 60;
@@ -37,12 +50,8 @@ export default function FocusTimer() {
               ))}
             </div>
           )}
-          <p>Keep this tab open. Finishing a break restarts a running timer. Background alerts depend on your browser.</p>
-          {perm === 'default' && (
-            <button onClick={async () => { try { setPerm(await Notification.requestPermission()); } catch (e) { setPerm('denied'); } }}>Allow reminders</button>
-          )}
-          {perm === 'granted' && <p>Browser reminders are on.</p>}
-          {perm === 'denied' && <p>In-app reminders only.</p>}
+          <p>Finishing a break restarts a running timer.</p>
+          <ReminderStatus />
         </>
       )}
     </section>

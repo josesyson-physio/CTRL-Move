@@ -2322,3 +2322,9 @@ input:focus-visible {
 .pocket nav .pRow:last-child { border-bottom: 0; }
 .pocket .pAlert { text-decoration: none; }
 .pocket .recent { overflow: hidden; }
+
+/* Reminder status inside the profile preferences */
+.prefs .reminders { padding: 14px 0; border-top: 1px solid var(--line); }
+.prefs .reminders b { display: block; font-size: 15px; margin-bottom: 6px; }
+.prefs .reminders p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.prefs .reminders button { min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--deepgreen); color: #fff; font-weight: 650; border: 0; }
